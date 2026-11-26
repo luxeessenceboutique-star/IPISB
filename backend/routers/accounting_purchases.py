@@ -104,7 +104,7 @@ def _receptions_by_purchase(db: Client, purchase_ids: list[str]) -> dict:
 
 
 @router.get("")
-async def list_purchases(
+def list_purchases(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     q: Optional[str] = None,
@@ -205,7 +205,7 @@ async def list_purchases(
 
 
 @router.get("/{purchase_id}")
-async def get_purchase(
+def get_purchase(
     purchase_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -248,7 +248,7 @@ async def get_purchase(
 
 
 @router.patch("/{purchase_id}")
-async def update_purchase(
+def update_purchase(
     purchase_id: str,
     body: PurchaseUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -274,7 +274,7 @@ async def update_purchase(
 
 
 @router.delete("/{purchase_id}")
-async def delete_purchase(
+def delete_purchase(
     purchase_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -308,7 +308,7 @@ async def delete_purchase(
 # ── Commande : validation unique (admin N+1) + alimentation du journal ───────
 
 @router.post("/{purchase_id}/validate-order")
-async def validate_order(
+def validate_order(
     purchase_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -388,7 +388,7 @@ async def validate_order(
 # (onglet Paiements) : il résout la DA liée et renvoie son échéancier.
 
 @router.get("/{purchase_id}/installments")
-async def list_installments(
+def list_installments(
     purchase_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -448,7 +448,7 @@ async def upload_attachment(
 
 
 @router.get("/attachments/{attachment_id}/download")
-async def download_attachment(
+def download_attachment(
     attachment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -462,7 +462,7 @@ async def download_attachment(
 
 
 @router.delete("/attachments/{attachment_id}")
-async def delete_attachment(
+def delete_attachment(
     attachment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -519,7 +519,7 @@ async def dashboard_summary(
 
 
 @router.get("/{purchase_id}/pdf")
-async def export_purchase_pdf(
+def export_purchase_pdf(
     purchase_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

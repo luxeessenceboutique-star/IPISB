@@ -28,7 +28,7 @@ def _redact_salary(row: dict, user: CurrentUser) -> dict:
 
 
 @router.get("")
-async def list_employees(
+def list_employees(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     q: Optional[str] = None,
@@ -62,7 +62,7 @@ async def list_employees(
 
 
 @router.get("/{employee_id}")
-async def get_employee(
+def get_employee(
     employee_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -75,7 +75,7 @@ async def get_employee(
 
 
 @router.post("")
-async def create_employee(
+def create_employee(
     body: EmployeeCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -96,7 +96,7 @@ async def create_employee(
 
 
 @router.patch("/{employee_id}")
-async def update_employee(
+def update_employee(
     employee_id: str,
     body: EmployeeUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -117,7 +117,7 @@ async def update_employee(
 
 
 @router.delete("/{employee_id}")
-async def delete_employee(
+def delete_employee(
     employee_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -154,7 +154,7 @@ def _analysis_payload(db: Client, employee_id: str, row: dict) -> dict:
 
 
 @router.get("/{employee_id}/analysis")
-async def get_employee_analysis(
+def get_employee_analysis(
     employee_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -225,7 +225,7 @@ async def run_employee_analysis(
 
 
 @router.post("/{employee_id}/analysis/apply")
-async def apply_employee_analysis(
+def apply_employee_analysis(
     employee_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

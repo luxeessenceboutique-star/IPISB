@@ -9,7 +9,7 @@ router = APIRouter(prefix="/announcements", tags=["announcements"])
 
 
 @router.get("")
-async def list_announcements(
+def list_announcements(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -26,7 +26,7 @@ async def list_announcements(
 
 
 @router.post("")
-async def create_announcement(
+def create_announcement(
     body: AnnouncementCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -45,7 +45,7 @@ async def create_announcement(
 
 
 @router.delete("/{announcement_id}")
-async def delete_announcement(
+def delete_announcement(
     announcement_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

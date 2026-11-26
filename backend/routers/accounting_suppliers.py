@@ -20,7 +20,7 @@ def _require_admin(user: CurrentUser) -> None:
 
 
 @router.get("")
-async def list_suppliers(
+def list_suppliers(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     q: Optional[str] = None,
@@ -90,7 +90,7 @@ async def list_suppliers(
 
 
 @router.post("")
-async def create_supplier(
+def create_supplier(
     body: SupplierCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -105,7 +105,7 @@ async def create_supplier(
 
 
 @router.patch("/{supplier_id}")
-async def update_supplier(
+def update_supplier(
     supplier_id: str,
     body: SupplierUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -123,7 +123,7 @@ async def update_supplier(
 
 
 @router.delete("/{supplier_id}")
-async def delete_supplier(
+def delete_supplier(
     supplier_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

@@ -72,7 +72,7 @@ _SELECT = "*, suppliers(company_name), classes(name), purchases(purchase_number,
 
 
 @router.get("")
-async def list_invoices(
+def list_invoices(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     q: Optional[str] = None,
@@ -126,7 +126,7 @@ async def list_invoices(
 
 
 @router.get("/export/xlsx")
-async def export_invoices_xlsx(
+def export_invoices_xlsx(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     status: str = "unpaid",
@@ -195,7 +195,7 @@ async def export_invoices_xlsx(
 
 
 @router.get("/{invoice_id}")
-async def get_invoice(
+def get_invoice(
     invoice_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -219,7 +219,7 @@ def _shape_by_id(db: Client, invoice_id: str) -> dict:
 
 
 @router.post("")
-async def create_invoice(
+def create_invoice(
     body: InvoiceCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -249,7 +249,7 @@ async def create_invoice(
 
 
 @router.patch("/{invoice_id}")
-async def update_invoice(
+def update_invoice(
     invoice_id: str,
     body: InvoiceUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -284,7 +284,7 @@ async def update_invoice(
 
 
 @router.delete("/{invoice_id}")
-async def delete_invoice(
+def delete_invoice(
     invoice_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

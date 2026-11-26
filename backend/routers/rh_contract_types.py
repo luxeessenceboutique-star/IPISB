@@ -14,7 +14,7 @@ def _require_admin(user: CurrentUser) -> None:
 
 
 @router.get("")
-async def list_contract_types(
+def list_contract_types(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -24,7 +24,7 @@ async def list_contract_types(
 
 
 @router.post("")
-async def create_contract_type(
+def create_contract_type(
     body: ContractTypeCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -43,7 +43,7 @@ async def create_contract_type(
 
 
 @router.patch("/{ct_id}")
-async def update_contract_type(
+def update_contract_type(
     ct_id: str,
     body: ContractTypeUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -62,7 +62,7 @@ async def update_contract_type(
 
 
 @router.delete("/{ct_id}")
-async def delete_contract_type(
+def delete_contract_type(
     ct_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

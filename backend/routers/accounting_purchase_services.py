@@ -26,7 +26,7 @@ def _require_admin(user: CurrentUser) -> None:
 
 
 @router.get("")
-async def list_services(
+def list_services(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -39,7 +39,7 @@ async def list_services(
 
 
 @router.post("")
-async def create_service(
+def create_service(
     body: PurchaseServiceCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -66,7 +66,7 @@ async def create_service(
 
 
 @router.delete("/{service_id}")
-async def delete_service(
+def delete_service(
     service_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

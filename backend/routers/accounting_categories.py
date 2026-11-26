@@ -19,7 +19,7 @@ def _require_admin(user: CurrentUser) -> None:
 
 
 @router.get("")
-async def list_categories(
+def list_categories(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -28,7 +28,7 @@ async def list_categories(
 
 
 @router.post("")
-async def create_category(
+def create_category(
     body: CategoryCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -50,7 +50,7 @@ async def create_category(
 
 
 @router.patch("/{category_id}")
-async def update_category(
+def update_category(
     category_id: str,
     body: CategoryUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -71,7 +71,7 @@ async def update_category(
 
 
 @router.delete("/{category_id}")
-async def delete_category(
+def delete_category(
     category_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -92,7 +92,7 @@ async def delete_category(
 # indépendants sur purchase_requests).
 
 @router.get("/{category_id}/articles")
-async def list_category_articles(
+def list_category_articles(
     category_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -105,7 +105,7 @@ async def list_category_articles(
 
 
 @router.post("/{category_id}/articles")
-async def create_category_article(
+def create_category_article(
     category_id: str,
     body: CategoryArticleCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -143,7 +143,7 @@ async def create_category_article(
 
 
 @router.patch("/{category_id}/articles/{article_id}")
-async def update_category_article(
+def update_category_article(
     category_id: str,
     article_id: str,
     body: CategoryArticleUpdate,
@@ -165,7 +165,7 @@ async def update_category_article(
 
 
 @router.delete("/{category_id}/articles/{article_id}")
-async def delete_category_article(
+def delete_category_article(
     category_id: str,
     article_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -227,7 +227,7 @@ async def upload_article_cdc(
 
 
 @router.get("/{category_id}/articles/{article_id}/cdc")
-async def download_article_cdc(
+def download_article_cdc(
     category_id: str,
     article_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -245,7 +245,7 @@ async def download_article_cdc(
 
 
 @router.delete("/{category_id}/articles/{article_id}/cdc")
-async def delete_article_cdc(
+def delete_article_cdc(
     category_id: str,
     article_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],

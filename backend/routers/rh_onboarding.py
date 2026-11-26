@@ -52,7 +52,7 @@ DEFAULT_PLAN_90 = [
 
 
 @router.get("")
-async def list_onboarding(
+def list_onboarding(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -67,7 +67,7 @@ async def list_onboarding(
 
 
 @router.get("/{employee_id}")
-async def get_onboarding(
+def get_onboarding(
     employee_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -95,7 +95,7 @@ async def get_onboarding(
 
 
 @router.patch("/{employee_id}")
-async def update_onboarding(
+def update_onboarding(
     employee_id: str,
     body: OnboardingUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -127,7 +127,7 @@ async def update_onboarding(
 
 
 @router.post("/{employee_id}/sign-contract")
-async def sign_contract(
+def sign_contract(
     employee_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -162,7 +162,7 @@ async def sign_contract(
 
 
 @router.get("/{employee_id}/pulse")
-async def list_pulse_surveys(
+def list_pulse_surveys(
     employee_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -179,7 +179,7 @@ async def list_pulse_surveys(
 
 
 @router.post("/{employee_id}/pulse")
-async def create_pulse_survey(
+def create_pulse_survey(
     employee_id: str,
     body: PulseSurveyCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -196,7 +196,7 @@ async def create_pulse_survey(
 
 
 @router.delete("/{employee_id}/pulse/{pulse_id}")
-async def delete_pulse_survey(
+def delete_pulse_survey(
     employee_id: str,
     pulse_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -212,7 +212,7 @@ async def delete_pulse_survey(
 
 
 @router.post("/{employee_id}/probation/decide")
-async def decide_probation(
+def decide_probation(
     employee_id: str,
     body: ProbationDecision,
     user: Annotated[CurrentUser, Depends(get_current_user)],

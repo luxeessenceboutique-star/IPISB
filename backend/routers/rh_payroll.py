@@ -27,7 +27,7 @@ def _require_admin(user: CurrentUser) -> None:
 
 
 @router.get("")
-async def list_payroll(
+def list_payroll(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     month: Optional[int] = None,
@@ -60,7 +60,7 @@ async def list_payroll(
 
 
 @router.post("")
-async def create_payroll(
+def create_payroll(
     body: PayrollCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -85,7 +85,7 @@ async def create_payroll(
 
 
 @router.patch("/{record_id}")
-async def update_payroll(
+def update_payroll(
     record_id: str,
     body: PayrollUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -116,7 +116,7 @@ async def update_payroll(
 
 
 @router.delete("/{record_id}")
-async def delete_payroll(
+def delete_payroll(
     record_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -132,7 +132,7 @@ async def delete_payroll(
 
 
 @router.post("/generate-bulk")
-async def generate_bulk_payroll(
+def generate_bulk_payroll(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     month: int = Query(..., ge=1, le=12),
@@ -235,7 +235,7 @@ async def upload_payroll_document(
 
 
 @router.get("/{record_id}/document-url")
-async def get_payroll_document_url(
+def get_payroll_document_url(
     record_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -249,7 +249,7 @@ async def get_payroll_document_url(
 
 
 @router.get("/documents/{employee_id}")
-async def list_employee_documents(
+def list_employee_documents(
     employee_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -269,7 +269,7 @@ async def list_employee_documents(
 
 
 @router.get("/{record_id}/pdf")
-async def get_payroll_pdf(
+def get_payroll_pdf(
     record_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

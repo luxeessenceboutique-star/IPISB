@@ -79,7 +79,7 @@ def _token_for(user: CurrentUser, db: Client, room_id: str, moderator: bool) -> 
 
 
 @router.get("")
-async def list_rooms(user: Annotated[CurrentUser, Depends(get_current_user)]):
+def list_rooms(user: Annotated[CurrentUser, Depends(get_current_user)]):
     _require_staff(user)
     return [
         {k: r[k] for k in ("key", "name", "description")} | {"restricted": bool(r["roles"])}
@@ -88,14 +88,14 @@ async def list_rooms(user: Annotated[CurrentUser, Depends(get_current_user)]):
 
 
 @router.get("/instant/new")
-async def new_instant_code(user: Annotated[CurrentUser, Depends(get_current_user)]):
+def new_instant_code(user: Annotated[CurrentUser, Depends(get_current_user)]):
     _require_staff(user)
     code = "-".join("".join(secrets.choice(_ALPHABET) for _ in range(4)) for _ in range(3))
     return {"code": code}
 
 
 @router.get("/instant/{code}/token")
-async def instant_token(
+def instant_token(
     code: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -110,7 +110,7 @@ async def instant_token(
 
 
 @router.get("/{key}/token")
-async def room_token(
+def room_token(
     key: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

@@ -107,7 +107,7 @@ def _now() -> str:
 
 
 @router.get("")
-async def list_requests(
+def list_requests(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     q: Optional[str] = None,
@@ -140,7 +140,7 @@ async def list_requests(
 
 
 @router.get("/{pr_id}")
-async def get_request(
+def get_request(
     pr_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -179,7 +179,7 @@ async def get_request(
 
 
 @router.post("")
-async def create_request(
+def create_request(
     body: PurchaseRequestCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -262,7 +262,7 @@ async def create_request(
 
 
 @router.patch("/{pr_id}")
-async def update_request(
+def update_request(
     pr_id: str,
     body: PurchaseRequestUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -351,7 +351,7 @@ async def update_request(
 
 
 @router.delete("/{pr_id}")
-async def delete_request(
+def delete_request(
     pr_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -370,7 +370,7 @@ async def delete_request(
 
 
 @router.post("/{pr_id}/need-decision")
-async def need_decision(
+def need_decision(
     pr_id: str,
     body: DecisionInput,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -427,7 +427,7 @@ async def need_decision(
 
 
 @router.post("/{pr_id}/quote-decision")
-async def quote_decision(
+def quote_decision(
     pr_id: str,
     body: QuoteSelectInput,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -498,7 +498,7 @@ def _notify_revert(db: Client, user: CurrentUser, pr: dict, pr_id: str, to_statu
 
 
 @router.post("/{pr_id}/revert")
-async def revert_request(
+def revert_request(
     pr_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -555,7 +555,7 @@ async def revert_request(
 
 
 @router.post("/{pr_id}/create-order")
-async def create_order(
+def create_order(
     pr_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -625,7 +625,7 @@ def _installment_row(it, rank: int, user_id: str, pr_id: str) -> dict:
 
 
 @router.get("/{pr_id}/installments")
-async def list_installments(
+def list_installments(
     pr_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -640,7 +640,7 @@ async def list_installments(
 
 
 @router.put("/{pr_id}/installments")
-async def replace_installments(
+def replace_installments(
     pr_id: str,
     body: PurchaseInstallmentsReplace,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -758,7 +758,7 @@ class CdcFromCatalog(BaseModel):
 
 
 @router.post("/{pr_id}/cdc/from-catalog")
-async def copy_cdc_from_catalog(
+def copy_cdc_from_catalog(
     pr_id: str,
     body: CdcFromCatalog,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -802,7 +802,7 @@ async def copy_cdc_from_catalog(
 
 
 @router.get("/{pr_id}/cdc")
-async def download_cdc_attachment(
+def download_cdc_attachment(
     pr_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -819,7 +819,7 @@ async def download_cdc_attachment(
 
 
 @router.delete("/{pr_id}/cdc")
-async def delete_cdc_attachment(
+def delete_cdc_attachment(
     pr_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -843,7 +843,7 @@ async def delete_cdc_attachment(
 
 
 @router.get("/{pr_id}/pdf")
-async def export_request_pdf(
+def export_request_pdf(
     pr_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

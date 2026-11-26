@@ -1,4 +1,9 @@
 import os
+import base64
+import hashlib
+import json
+import threading
+import time
 from functools import lru_cache
 from typing import Annotated, Iterable, Optional
 from fastapi import Depends, HTTPException, status
@@ -213,11 +218,51 @@ class CurrentUser:
         return False
 
 
-async def get_current_user(
+# Cache des utilisateurs authentifiés, par token. Sans lui, CHAQUE requête
+# payait ~0,5 s avant tout travail utile : vérification du token auprès de
+# Supabase Auth + lecture des rôles + contrôle d'approbation de connexion.
+# Une page qui lance 4-5 appels payait ça 4-5 fois. Durée courte : un
+# changement de rôle / une révocation est pris en compte en ≤ 60 s, et l'entrée
+# n'est jamais gardée au-delà de l'expiration du token.
+_AUTH_CACHE_TTL_S = 60
+_AUTH_CACHE_MAX = 2000
+_auth_cache: dict[str, tuple[float, "CurrentUser"]] = {}
+_auth_cache_lock = threading.Lock()
+
+
+def _token_key(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _token_exp(token: str) -> Optional[float]:
+    """Date d'expiration (epoch) lue dans le JWT, sans vérifier la signature —
+    sert uniquement à ne pas garder en cache un token déjà vérifié au-delà
+    de son expiration."""
+    try:
+        payload = token.split(".")[1]
+        payload += "=" * (-len(payload) % 4)
+        return float(json.loads(base64.urlsafe_b64decode(payload)).get("exp"))
+    except Exception:
+        return None
+
+
+def clear_auth_cache() -> None:
+    with _auth_cache_lock:
+        _auth_cache.clear()
+
+
+def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials, Depends(_bearer)],
     db: Annotated[Client, Depends(get_db)],
 ) -> CurrentUser:
     token = credentials.credentials
+    key = _token_key(token)
+    now = time.time()
+    with _auth_cache_lock:
+        hit = _auth_cache.get(key)
+    if hit and hit[0] > now:
+        return hit[1]
+
     try:
         resp = db.auth.get_user(token)
         if resp.user is None:
@@ -241,4 +286,15 @@ async def get_current_user(
     roles_data = db.from_("user_roles").select("role").eq("user_id", uid).execute().data or []
     roles = [r["role"] for r in roles_data]
     enforce_login_gate(db, uid, resp.user.email or "", roles)
-    return CurrentUser(id=uid, email=resp.user.email or "", roles=roles)
+    user = CurrentUser(id=uid, email=resp.user.email or "", roles=roles)
+
+    expires = now + _AUTH_CACHE_TTL_S
+    exp = _token_exp(token)
+    if exp is not None:
+        expires = min(expires, exp)
+    with _auth_cache_lock:
+        if len(_auth_cache) >= _AUTH_CACHE_MAX:
+            for k in [k for k, (t, _) in _auth_cache.items() if t <= now] or list(_auth_cache)[: _AUTH_CACHE_MAX // 4]:
+                _auth_cache.pop(k, None)
+        _auth_cache[key] = (expires, user)
+    return user

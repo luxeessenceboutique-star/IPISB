@@ -41,7 +41,7 @@ def _check_employee(db: Client, employee_id: str) -> None:
 
 
 @router.get("")
-async def list_employee_files(
+def list_employee_files(
     employee_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -123,7 +123,7 @@ async def upload_employee_file(
 
 
 @router.get("/{file_id}/download")
-async def download_employee_file(
+def download_employee_file(
     employee_id: str,
     file_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -138,7 +138,7 @@ async def download_employee_file(
 
 
 @router.delete("/{file_id}")
-async def delete_employee_file(
+def delete_employee_file(
     employee_id: str,
     file_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],

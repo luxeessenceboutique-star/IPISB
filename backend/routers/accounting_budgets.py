@@ -143,7 +143,7 @@ def _write_error(ex: Exception) -> HTTPException:
 
 
 @router.get("")
-async def list_budgets(
+def list_budgets(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     year: Optional[int] = None,
@@ -181,7 +181,7 @@ def _export_rows(db: Client, year: Optional[int]) -> list[dict]:
 
 
 @router.get("/export")
-async def export_budgets(
+def export_budgets(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     year: Optional[int] = None,
@@ -229,7 +229,7 @@ async def export_budgets(
 
 
 @router.get("/import/template")
-async def import_template(
+def import_template(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     fmt: str = "xlsx",
@@ -420,7 +420,7 @@ async def import_budgets(
 
 
 @router.post("")
-async def create_budget(
+def create_budget(
     body: BudgetCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -450,7 +450,7 @@ async def create_budget(
 
 
 @router.patch("/{budget_id}")
-async def update_budget(
+def update_budget(
     budget_id: str,
     body: BudgetUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -489,7 +489,7 @@ async def update_budget(
 
 
 @router.delete("/{budget_id}")
-async def delete_budget(
+def delete_budget(
     budget_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

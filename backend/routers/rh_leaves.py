@@ -87,7 +87,7 @@ def _default_balance(db: Client, employee_id: str, year: int) -> dict:
 
 
 @router.get("")
-async def list_leaves(
+def list_leaves(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     employee_id: Optional[str] = None,
@@ -116,7 +116,7 @@ async def list_leaves(
 
 
 @router.get("/holidays")
-async def list_holidays(
+def list_holidays(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -126,7 +126,7 @@ async def list_holidays(
 
 
 @router.get("/balance/{employee_id}")
-async def get_balance(
+def get_balance(
     employee_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -150,7 +150,7 @@ async def get_balance(
 
 
 @router.post("")
-async def create_leave(
+def create_leave(
     body: LeaveRequestCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -180,7 +180,7 @@ async def create_leave(
 
 
 @router.patch("/{leave_id}/review")
-async def review_leave(
+def review_leave(
     leave_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -201,7 +201,7 @@ async def review_leave(
 
 
 @router.patch("/{leave_id}/cancel")
-async def cancel_leave(
+def cancel_leave(
     leave_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -230,7 +230,7 @@ async def cancel_leave(
 
 
 @router.get("/{leave_id}/document-url")
-async def get_leave_document_url(
+def get_leave_document_url(
     leave_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -285,7 +285,7 @@ async def upload_leave_document(
 
 
 @router.patch("/{leave_id}")
-async def update_leave(
+def update_leave(
     leave_id: str,
     body: LeaveRequestUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -308,7 +308,7 @@ async def update_leave(
 
 
 @router.delete("/{leave_id}")
-async def delete_leave(
+def delete_leave(
     leave_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

@@ -14,7 +14,7 @@ def _require_admin(user: CurrentUser) -> None:
 
 
 @router.get("")
-async def list_departments(
+def list_departments(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -24,7 +24,7 @@ async def list_departments(
 
 
 @router.post("")
-async def create_department(
+def create_department(
     body: DepartmentCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -43,7 +43,7 @@ async def create_department(
 
 
 @router.patch("/{dept_id}")
-async def update_department(
+def update_department(
     dept_id: str,
     body: DepartmentUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -62,7 +62,7 @@ async def update_department(
 
 
 @router.delete("/{dept_id}")
-async def delete_department(
+def delete_department(
     dept_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

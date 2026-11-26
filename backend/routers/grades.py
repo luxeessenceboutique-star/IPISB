@@ -121,7 +121,7 @@ def compute_course_grade(db: Client, course_id: str, student_id: str) -> dict:
 
 
 @router.get("/courses/{course_id}/grade-weights")
-async def get_grade_weights(
+def get_grade_weights(
     course_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -134,7 +134,7 @@ async def get_grade_weights(
 
 
 @router.put("/courses/{course_id}/grade-weights")
-async def set_grade_weights(
+def set_grade_weights(
     course_id: str,
     body: CourseGradeWeightsUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -156,7 +156,7 @@ async def set_grade_weights(
 
 
 @router.get("/courses/{course_id}/students/{student_id}/grade")
-async def get_student_course_grade(
+def get_student_course_grade(
     course_id: str,
     student_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -212,7 +212,7 @@ def compute_overall_average(db: Client, student_id: str, class_id: Optional[str]
 
 
 @router.get("/students/{student_id}/overall-grade")
-async def get_student_overall_grade(
+def get_student_overall_grade(
     student_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

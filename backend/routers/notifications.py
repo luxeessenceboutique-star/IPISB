@@ -11,7 +11,7 @@ _ALL_ROWS = "00000000-0000-0000-0000-000000000000"
 
 
 @router.get("")
-async def list_notifications(
+def list_notifications(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -26,7 +26,7 @@ async def list_notifications(
 
 
 @router.put("/read-all")
-async def mark_all_read(
+def mark_all_read(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -35,7 +35,7 @@ async def mark_all_read(
 
 
 @router.put("/{notification_id}/read")
-async def mark_read(
+def mark_read(
     notification_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -45,7 +45,7 @@ async def mark_read(
 
 
 @router.delete("")
-async def delete_notifications(
+def delete_notifications(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     scope: Annotated[str, Query(pattern="^(mine|read|all)$")] = "mine",
@@ -71,7 +71,7 @@ async def delete_notifications(
 
 
 @router.delete("/{notification_id}")
-async def delete_notification(
+def delete_notification(
     notification_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

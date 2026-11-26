@@ -120,7 +120,7 @@ def _now() -> str:
 
 
 @router.get("/assignable-users")
-async def list_assignable_users(
+def list_assignable_users(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     channels: Annotated[Optional[list[str]], Query()] = None,
@@ -158,7 +158,7 @@ async def list_assignable_users(
 
 
 @router.get("")
-async def list_tasks(
+def list_tasks(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     assignee_id: Optional[str] = None,
@@ -188,7 +188,7 @@ async def list_tasks(
 
 
 @router.get("/{task_id}")
-async def get_task(
+def get_task(
     task_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -198,7 +198,7 @@ async def get_task(
 
 
 @router.post("")
-async def create_task(
+def create_task(
     body: TaskCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -243,7 +243,7 @@ async def create_task(
 
 
 @router.patch("/{task_id}")
-async def update_task(
+def update_task(
     task_id: str,
     body: TaskUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -279,7 +279,7 @@ async def update_task(
 
 
 @router.patch("/{task_id}/status")
-async def update_task_status(
+def update_task_status(
     task_id: str,
     body: TaskStatusUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -308,7 +308,7 @@ async def update_task_status(
 
 
 @router.patch("/{task_id}/assign")
-async def assign_task(
+def assign_task(
     task_id: str,
     body: TaskAssign,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -346,7 +346,7 @@ async def assign_task(
 
 
 @router.delete("/{task_id}")
-async def delete_task(
+def delete_task(
     task_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -363,7 +363,7 @@ async def delete_task(
 # ── Commentaires ─────────────────────────────────────────────────────────────
 
 @router.get("/{task_id}/comments")
-async def list_comments(
+def list_comments(
     task_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -375,7 +375,7 @@ async def list_comments(
 
 
 @router.post("/{task_id}/comments")
-async def create_comment(
+def create_comment(
     task_id: str,
     body: TaskCommentCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -397,7 +397,7 @@ async def create_comment(
 
 
 @router.delete("/comments/{comment_id}")
-async def delete_comment(
+def delete_comment(
     comment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -417,7 +417,7 @@ async def delete_comment(
 # ── Historique (réutilise audit_log — pas de table dédiée) ───────────────────
 
 @router.get("/{task_id}/history")
-async def get_task_history(
+def get_task_history(
     task_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

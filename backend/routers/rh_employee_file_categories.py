@@ -29,7 +29,7 @@ def _slugify(label: str) -> str:
 
 
 @router.get("")
-async def list_file_categories(
+def list_file_categories(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -39,7 +39,7 @@ async def list_file_categories(
 
 
 @router.post("")
-async def create_file_category(
+def create_file_category(
     body: FileCategoryCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -67,7 +67,7 @@ async def create_file_category(
 
 
 @router.patch("/{category_id}")
-async def update_file_category(
+def update_file_category(
     category_id: str,
     body: FileCategoryUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -86,7 +86,7 @@ async def update_file_category(
 
 
 @router.delete("/{category_id}")
-async def delete_file_category(
+def delete_file_category(
     category_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

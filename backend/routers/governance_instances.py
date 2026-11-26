@@ -39,7 +39,7 @@ def _attach_meetings(db: Client, instances: list[dict]) -> list[dict]:
 
 
 @router.get("")
-async def list_instances(
+def list_instances(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     niveau: Optional[int] = None,
@@ -53,7 +53,7 @@ async def list_instances(
 
 
 @router.post("")
-async def create_instance(
+def create_instance(
     body: GovernanceInstanceCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -73,7 +73,7 @@ async def create_instance(
 
 
 @router.patch("/{instance_id}")
-async def update_instance(
+def update_instance(
     instance_id: str,
     body: GovernanceInstanceUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -95,7 +95,7 @@ async def update_instance(
 
 
 @router.delete("/{instance_id}")
-async def delete_instance(
+def delete_instance(
     instance_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -110,7 +110,7 @@ async def delete_instance(
 
 
 @router.post("/{instance_id}/meetings")
-async def create_meeting(
+def create_meeting(
     instance_id: str,
     body: GovernanceMeetingCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -134,7 +134,7 @@ async def create_meeting(
 
 
 @router.patch("/meetings/{meeting_id}")
-async def update_meeting(
+def update_meeting(
     meeting_id: str,
     body: GovernanceMeetingUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -152,7 +152,7 @@ async def update_meeting(
 
 
 @router.delete("/meetings/{meeting_id}")
-async def delete_meeting(
+def delete_meeting(
     meeting_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

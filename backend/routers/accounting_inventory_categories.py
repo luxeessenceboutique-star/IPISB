@@ -40,7 +40,7 @@ def _migration_error(ex: Exception) -> HTTPException:
 
 
 @router.get("")
-async def list_categories(
+def list_categories(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     include_inactive: bool = False,
@@ -58,7 +58,7 @@ async def list_categories(
 
 
 @router.post("")
-async def create_category(
+def create_category(
     body: InventoryCategoryCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -91,7 +91,7 @@ async def create_category(
 
 
 @router.patch("/{cat_id}")
-async def update_category(
+def update_category(
     cat_id: str,
     body: InventoryCategoryUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -118,7 +118,7 @@ async def update_category(
 
 
 @router.delete("/{cat_id}")
-async def delete_category(
+def delete_category(
     cat_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

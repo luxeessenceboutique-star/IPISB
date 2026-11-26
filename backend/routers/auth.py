@@ -10,7 +10,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.get("/me")
-async def me(user: Annotated[CurrentUser, Depends(get_current_user)]):
+def me(user: Annotated[CurrentUser, Depends(get_current_user)]):
     """Called right after sign-in — its only real job is to run the
     get_current_user login-approval gate before the app navigates into
     the dashboard. 403 here means the account is pending approval."""
@@ -18,7 +18,7 @@ async def me(user: Annotated[CurrentUser, Depends(get_current_user)]):
 
 
 @router.post("/login-approvals/{token}/approve", dependencies=[Depends(rate_limit(20, 600, "approve"))])
-async def approve_login(token: str, db: Annotated[Client, Depends(get_db)]):
+def approve_login(token: str, db: Annotated[Client, Depends(get_db)]):
     """Public — no auth. Hit by the one-click link in the approval email."""
     ok = approve_login_token(db, token)
     if not ok:

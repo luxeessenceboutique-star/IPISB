@@ -18,7 +18,7 @@ def _require_admin(user: CurrentUser) -> None:
 
 
 @router.get("")
-async def list_reviews(
+def list_reviews(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     employee_id: Optional[str] = None,
@@ -77,7 +77,7 @@ async def list_reviews(
 
 
 @router.post("")
-async def create_review(
+def create_review(
     body: PerformanceReviewCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -111,7 +111,7 @@ async def create_review(
 
 
 @router.patch("/{review_id}")
-async def update_review(
+def update_review(
     review_id: str,
     body: PerformanceReviewUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -130,7 +130,7 @@ async def update_review(
 
 
 @router.post("/{review_id}/apply-bonus")
-async def apply_bonus_to_payroll(
+def apply_bonus_to_payroll(
     review_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -193,7 +193,7 @@ async def apply_bonus_to_payroll(
 
 
 @router.delete("/{review_id}")
-async def delete_review(
+def delete_review(
     review_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -211,7 +211,7 @@ async def delete_review(
 # ── Goals / objectives (used for probation objectives + ongoing goals) ──────
 
 @router.get("/goals")
-async def list_goals(
+def list_goals(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     employee_id: Optional[str] = None,
@@ -228,7 +228,7 @@ async def list_goals(
 
 
 @router.post("/goals")
-async def create_goal(
+def create_goal(
     body: GoalCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -244,7 +244,7 @@ async def create_goal(
 
 
 @router.patch("/goals/{goal_id}")
-async def update_goal(
+def update_goal(
     goal_id: str,
     body: GoalUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -267,7 +267,7 @@ async def update_goal(
 
 
 @router.delete("/goals/{goal_id}")
-async def delete_goal(
+def delete_goal(
     goal_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

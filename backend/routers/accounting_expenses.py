@@ -34,7 +34,7 @@ def _shape(exp: dict) -> dict:
 
 
 @router.get("")
-async def list_expenses(
+def list_expenses(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     q: Optional[str] = None,
@@ -81,7 +81,7 @@ async def list_expenses(
 
 
 @router.get("/{expense_id}")
-async def get_expense(
+def get_expense(
     expense_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -109,7 +109,7 @@ async def get_expense(
 
 
 @router.post("")
-async def create_expense(
+def create_expense(
     body: ExpenseCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -198,7 +198,7 @@ def commit_expense(db: Client, data: dict, user_id: str) -> dict:
 
 
 @router.patch("/{expense_id}")
-async def update_expense(
+def update_expense(
     expense_id: str,
     body: ExpenseUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -226,7 +226,7 @@ async def update_expense(
 
 
 @router.delete("/{expense_id}")
-async def delete_expense(
+def delete_expense(
     expense_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -312,7 +312,7 @@ async def upload_attachment(
 
 
 @router.get("/attachments/{attachment_id}/download")
-async def download_attachment(
+def download_attachment(
     attachment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -330,7 +330,7 @@ async def download_attachment(
 
 
 @router.delete("/attachments/{attachment_id}")
-async def delete_attachment(
+def delete_attachment(
     attachment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

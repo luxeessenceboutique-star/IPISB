@@ -399,7 +399,7 @@ def create_purchase_cash_entry(
 
 
 @router.get("")
-async def list_entries(
+def list_entries(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     channel: str = CASH,
@@ -546,7 +546,7 @@ def _heure(iso) -> str:
 
 
 @router.get("/pdf")
-async def export_cash_journal_pdf(
+def export_cash_journal_pdf(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     journal_no: str = "",
@@ -587,7 +587,7 @@ async def export_cash_journal_pdf(
 
 
 @router.get("/xlsx")
-async def export_cash_journal_xlsx(
+def export_cash_journal_xlsx(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     date_from: str = "",
@@ -648,7 +648,7 @@ async def export_cash_journal_xlsx(
 
 
 @router.post("")
-async def create_entry(
+def create_entry(
     body: CashJournalEntryCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -760,7 +760,7 @@ def commit_journal_row(db: Client, row: dict, user_id: str) -> dict:
 
 
 @router.delete("/{entry_id}")
-async def delete_entry(
+def delete_entry(
     entry_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -870,7 +870,7 @@ async def upload_attachment(
 
 
 @router.get("/attachments/{attachment_id}/download")
-async def download_attachment(
+def download_attachment(
     attachment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -900,7 +900,7 @@ async def download_attachment(
 
 
 @router.delete("/attachments/{attachment_id}")
-async def delete_attachment(
+def delete_attachment(
     attachment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -926,7 +926,7 @@ async def delete_attachment(
 
 
 @router.patch("/{entry_id}")
-async def update_entry(
+def update_entry(
     entry_id: str,
     body: CashJournalEntryUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],

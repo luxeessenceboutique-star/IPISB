@@ -156,7 +156,7 @@ app.include_router(governance_instances.router, prefix="/api")
 
 
 @app.get("/health")
-async def health():
+def health():
     return {"ok": True, "version": "1.0.0"}
 
 

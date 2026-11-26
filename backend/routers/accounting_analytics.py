@@ -79,7 +79,7 @@ def _schedule_hours(sched: dict, d_from: date, d_to: date) -> float:
 
 
 @router.get("/formation")
-async def formation_analytics(
+def formation_analytics(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     period: str = "year",              # 'month' | 'quarter' | 'year'
@@ -253,7 +253,7 @@ async def formation_analytics(
 
 
 @router.get("/class/{class_id}/students")
-async def class_student_detail(
+def class_student_detail(
     class_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -354,7 +354,7 @@ async def class_student_detail(
 
 
 @router.put("/class/{class_id}/tuition")
-async def set_class_tuition(
+def set_class_tuition(
     class_id: str,
     body: ClassTuitionUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -372,7 +372,7 @@ async def set_class_tuition(
 
 
 @router.put("/trainer/{user_id}/rate")
-async def set_trainer_rate(
+def set_trainer_rate(
     user_id: str,
     body: TrainerRateUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -417,7 +417,7 @@ async def export_report_pdf(
 
 
 @router.get("/export/csv")
-async def export_csv(
+def export_csv(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):

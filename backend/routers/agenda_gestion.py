@@ -22,7 +22,7 @@ def _require_admin(user: CurrentUser) -> None:
 
 
 @router.get("/overview")
-async def get_overview(
+def get_overview(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -59,7 +59,7 @@ def _q(fn):
 
 
 @router.get("/calendar")
-async def get_calendar(
+def get_calendar(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     start: date,

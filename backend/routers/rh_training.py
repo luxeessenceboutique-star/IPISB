@@ -21,7 +21,7 @@ def _require_admin(user: CurrentUser) -> None:
 # ── Catalog ──────────────────────────────────────────────────────────────────
 
 @router.get("/catalog")
-async def list_catalog(
+def list_catalog(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     category: Optional[str] = None,
@@ -35,7 +35,7 @@ async def list_catalog(
 
 
 @router.post("/catalog")
-async def create_training(
+def create_training(
     body: TrainingCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -50,7 +50,7 @@ async def create_training(
 
 
 @router.patch("/catalog/{training_id}")
-async def update_training(
+def update_training(
     training_id: str,
     body: TrainingUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -69,7 +69,7 @@ async def update_training(
 
 
 @router.delete("/catalog/{training_id}")
-async def deactivate_training(
+def deactivate_training(
     training_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -85,7 +85,7 @@ async def deactivate_training(
 # ── Assignments ──────────────────────────────────────────────────────────────
 
 @router.get("/assignments")
-async def list_assignments(
+def list_assignments(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     employee_id: Optional[str] = None,
@@ -114,7 +114,7 @@ async def list_assignments(
 
 
 @router.post("/assignments")
-async def create_assignment(
+def create_assignment(
     body: TrainingAssignmentCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -129,7 +129,7 @@ async def create_assignment(
 
 
 @router.patch("/assignments/{assignment_id}")
-async def update_assignment(
+def update_assignment(
     assignment_id: str,
     body: TrainingAssignmentUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -148,7 +148,7 @@ async def update_assignment(
 
 
 @router.delete("/assignments/{assignment_id}")
-async def delete_assignment(
+def delete_assignment(
     assignment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -164,7 +164,7 @@ async def delete_assignment(
 
 
 @router.get("/stats")
-async def training_stats(
+def training_stats(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -195,7 +195,7 @@ async def training_stats(
 # ── Skills referential ───────────────────────────────────────────────────────
 
 @router.get("/skills")
-async def list_skills(
+def list_skills(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     category: Optional[str] = None,
@@ -209,7 +209,7 @@ async def list_skills(
 
 
 @router.post("/skills")
-async def create_skill(
+def create_skill(
     body: SkillCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -222,7 +222,7 @@ async def create_skill(
 
 
 @router.patch("/skills/{skill_id}")
-async def update_skill(
+def update_skill(
     skill_id: str,
     body: SkillUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -240,7 +240,7 @@ async def update_skill(
 
 
 @router.delete("/skills/{skill_id}")
-async def deactivate_skill(
+def deactivate_skill(
     skill_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -255,7 +255,7 @@ async def deactivate_skill(
 # ── Employee x skill matrix ───────────────────────────────────────────────
 
 @router.get("/employee-skills")
-async def get_employee_skills(
+def get_employee_skills(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     employee_id: Optional[str] = None,
@@ -274,7 +274,7 @@ async def get_employee_skills(
 
 
 @router.post("/employee-skills")
-async def upsert_employee_skill(
+def upsert_employee_skill(
     body: EmployeeSkillUpsert,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -287,7 +287,7 @@ async def upsert_employee_skill(
 
 
 @router.delete("/employee-skills/{record_id}")
-async def remove_employee_skill(
+def remove_employee_skill(
     record_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

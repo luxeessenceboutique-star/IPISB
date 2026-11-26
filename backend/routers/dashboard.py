@@ -8,7 +8,7 @@ router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 
 @router.get("/stats")
-async def get_stats(
+def get_stats(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -101,7 +101,7 @@ async def get_stats(
 
 
 @router.get("/admin-overview")
-async def get_admin_overview(
+def get_admin_overview(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -149,7 +149,7 @@ async def get_admin_overview(
 
 
 @router.get("/analytics")
-async def get_analytics(
+def get_analytics(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):

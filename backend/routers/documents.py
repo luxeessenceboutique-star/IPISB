@@ -41,7 +41,7 @@ SIGNED_URL_TTL = 60 * 60  # 1 hour
 
 
 @router.get("")
-async def list_documents(
+def list_documents(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -77,7 +77,7 @@ async def list_documents(
 
 
 @router.post("/generate")
-async def generate_document(
+def generate_document(
     body: DocumentGenerate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -150,7 +150,7 @@ async def generate_document(
 
 
 @router.get("/{document_id}/download")
-async def get_download_url(
+def get_download_url(
     document_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -167,7 +167,7 @@ async def get_download_url(
 
 
 @router.post("/{document_id}/revoke")
-async def revoke_document(
+def revoke_document(
     document_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -184,7 +184,7 @@ async def revoke_document(
 
 
 @router.delete("/{document_id}")
-async def delete_document(
+def delete_document(
     document_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -207,7 +207,7 @@ async def delete_document(
 
 
 @router.get("/verify/{code}", dependencies=[Depends(rate_limit(30, 600, "verify"))])
-async def verify_document(
+def verify_document(
     code: str,
     db: Annotated[Client, Depends(get_db)],
 ):

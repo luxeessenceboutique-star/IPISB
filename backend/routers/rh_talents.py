@@ -40,7 +40,7 @@ def _default_profile(employee_id: str) -> dict:
 # ── Stats / mobility / bulk (registered before the /{employee_id} catch-all) ──
 
 @router.get("/stats/summary")
-async def talent_stats(
+def talent_stats(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -73,7 +73,7 @@ async def talent_stats(
 
 
 @router.get("/mobility/candidates")
-async def mobility_candidates(
+def mobility_candidates(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -90,7 +90,7 @@ async def mobility_candidates(
 
 
 @router.post("/bulk-profile")
-async def bulk_create_profiles(
+def bulk_create_profiles(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -111,7 +111,7 @@ async def bulk_create_profiles(
 # ── Profile CRUD ─────────────────────────────────────────────────────────────
 
 @router.get("")
-async def list_talents(
+def list_talents(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -126,7 +126,7 @@ async def list_talents(
 
 
 @router.get("/{employee_id}")
-async def get_talent_profile(
+def get_talent_profile(
     employee_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -144,7 +144,7 @@ async def get_talent_profile(
 
 
 @router.patch("/{employee_id}")
-async def update_talent_profile(
+def update_talent_profile(
     employee_id: str,
     body: TalentProfileUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -181,7 +181,7 @@ async def update_talent_profile(
 # ── OKRs ─────────────────────────────────────────────────────────────────────
 
 @router.get("/{employee_id}/okrs")
-async def list_okrs(
+def list_okrs(
     employee_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -197,7 +197,7 @@ async def list_okrs(
 
 
 @router.post("/{employee_id}/okrs")
-async def create_okr(
+def create_okr(
     employee_id: str,
     body: OkrCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -214,7 +214,7 @@ async def create_okr(
 
 
 @router.patch("/okrs/{okr_id}")
-async def update_okr(
+def update_okr(
     okr_id: str,
     body: OkrUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -232,7 +232,7 @@ async def update_okr(
 
 
 @router.delete("/okrs/{okr_id}")
-async def cancel_okr(
+def cancel_okr(
     okr_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -247,7 +247,7 @@ async def cancel_okr(
 # ── PDI (individual development plan) items ─────────────────────────────────
 
 @router.get("/{employee_id}/pdi")
-async def list_pdi(
+def list_pdi(
     employee_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -258,7 +258,7 @@ async def list_pdi(
 
 
 @router.post("/{employee_id}/pdi")
-async def create_pdi(
+def create_pdi(
     employee_id: str,
     body: PdiItemCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -275,7 +275,7 @@ async def create_pdi(
 
 
 @router.patch("/pdi/{item_id}")
-async def update_pdi(
+def update_pdi(
     item_id: str,
     body: PdiItemUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -293,7 +293,7 @@ async def update_pdi(
 
 
 @router.delete("/pdi/{item_id}")
-async def delete_pdi(
+def delete_pdi(
     item_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

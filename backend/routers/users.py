@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from typing import Annotated
 from supabase import Client
-from deps import get_current_user, get_db, CurrentUser, ACCOUNTING_CHANNELS, ACCOUNTING_CHANNEL_ROLES
+from deps import get_current_user, get_db, CurrentUser, ACCOUNTING_CHANNELS, ACCOUNTING_CHANNEL_ROLES, clear_auth_cache
 from models import RoleAction, CreateUserRequest
 from datetime import datetime, timezone
 
@@ -12,7 +12,7 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 
 @router.get("")
-async def list_users(
+def list_users(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     scope: str | None = None,
@@ -83,7 +83,7 @@ async def list_users(
 
 
 @router.post("/create")
-async def create_user(
+def create_user(
     body: CreateUserRequest,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -178,7 +178,7 @@ async def create_user(
 
 
 @router.delete("/{user_id}")
-async def delete_user(
+def delete_user(
     user_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -191,6 +191,7 @@ async def delete_user(
     # Remove roles and profile first, then delete the auth user
     db.from_("user_roles").delete().eq("user_id", user_id).execute()
     db.from_("profiles").delete().eq("id", user_id).execute()
+    clear_auth_cache()  # le compte supprimé ne doit plus passer via le cache
     try:
         db.auth.admin.delete_user(user_id)
     except Exception as e:
@@ -200,7 +201,7 @@ async def delete_user(
 
 
 @router.post("/{user_id}/roles")
-async def update_role(
+def update_role(
     user_id: str,
     body: RoleAction,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -221,4 +222,5 @@ async def update_role(
         db.from_("user_roles").delete().eq("user_id", user_id).eq("role", body.role).execute()
     else:
         raise HTTPException(400, "Invalid action. Use 'add' or 'remove'")
+    clear_auth_cache()  # nouveaux rôles effectifs immédiatement
     return {"ok": True}

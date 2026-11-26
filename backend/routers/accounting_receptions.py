@@ -68,7 +68,7 @@ def _create_inventory_for_reception(db: Client, purchase: dict, reception: dict,
 
 
 @router.get("")
-async def list_receptions(
+def list_receptions(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     purchase_id: Optional[str] = None,
@@ -104,7 +104,7 @@ async def list_receptions(
 
 
 @router.post("")
-async def create_reception(
+def create_reception(
     body: PurchaseReceptionCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -174,7 +174,7 @@ async def create_reception(
 
 
 @router.post("/{reception_id}/validate")
-async def validate_reception(
+def validate_reception(
     reception_id: str,
     body: PurchaseReceptionValidation,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -220,7 +220,7 @@ async def validate_reception(
 
 
 @router.patch("/{reception_id}")
-async def update_reception(
+def update_reception(
     reception_id: str,
     body: PurchaseReceptionUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -278,7 +278,7 @@ async def update_reception(
 
 
 @router.delete("/{reception_id}")
-async def delete_reception(
+def delete_reception(
     reception_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

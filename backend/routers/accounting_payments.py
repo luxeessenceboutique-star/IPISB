@@ -50,7 +50,7 @@ async def _recalculate_purchase_status(db: Client, purchase_id: str) -> str:
 
 
 @router.get("")
-async def list_payments(
+def list_payments(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     purchase_id: Optional[str] = None,
@@ -259,7 +259,7 @@ async def delete_payment(
 
 # ── Pièces justificatives (scan) du paiement ──────────────────────────────
 @router.get("/{payment_id}/attachments")
-async def list_attachments(
+def list_attachments(
     payment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -325,7 +325,7 @@ async def upload_attachment(
 
 
 @router.get("/attachments/{attachment_id}/download")
-async def download_attachment(
+def download_attachment(
     attachment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -343,7 +343,7 @@ async def download_attachment(
 
 
 @router.delete("/attachments/{attachment_id}")
-async def delete_attachment(
+def delete_attachment(
     attachment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

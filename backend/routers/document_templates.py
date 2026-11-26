@@ -26,7 +26,7 @@ MAX_TEMPLATE_SIZE = 20 * 1024 * 1024  # 20 MB
 
 
 @router.get("")
-async def list_templates(
+def list_templates(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -102,7 +102,7 @@ async def upload_template(
 
 
 @router.post("/{template_id}/redetect")
-async def redetect_template_fields(
+def redetect_template_fields(
     template_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -134,7 +134,7 @@ async def redetect_template_fields(
 
 
 @router.delete("/{template_id}")
-async def delete_template(
+def delete_template(
     template_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -233,7 +233,7 @@ def _build_employee_context(employee: dict, code: str) -> dict:
 
 
 @router.post("/{template_id}/generate")
-async def generate_document_from_template(
+def generate_document_from_template(
     template_id: str,
     body: TemplateGenerate,
     user: Annotated[CurrentUser, Depends(get_current_user)],

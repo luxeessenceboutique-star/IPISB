@@ -85,7 +85,7 @@ def _positions_of_users(db: Client, user_ids: list[str]) -> set[tuple[str, str]]
 
 
 @router.get("")
-async def list_job_descriptions(
+def list_job_descriptions(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     department: Optional[str] = None,
@@ -137,7 +137,7 @@ async def list_job_descriptions(
 
 
 @router.get("/by-position")
-async def get_job_description_by_position(
+def get_job_description_by_position(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     department: str,
@@ -187,7 +187,7 @@ async def analyze_import(
 
 
 @router.post("/apply-import")
-async def apply_import(
+def apply_import(
     body: JobDescriptionImportApply,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -240,7 +240,7 @@ async def apply_import(
 
 
 @router.post("")
-async def create_job_description(
+def create_job_description(
     body: JobDescriptionCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -256,7 +256,7 @@ async def create_job_description(
 
 
 @router.patch("/{jd_id}")
-async def update_job_description(
+def update_job_description(
     jd_id: str,
     body: JobDescriptionUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -274,7 +274,7 @@ async def update_job_description(
 
 
 @router.delete("/{jd_id}")
-async def delete_job_description(
+def delete_job_description(
     jd_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -289,7 +289,7 @@ async def delete_job_description(
 
 
 @router.post("/{jd_id}/headings")
-async def create_heading(
+def create_heading(
     jd_id: str,
     body: JobHeadingCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -316,7 +316,7 @@ async def create_heading(
 
 
 @router.patch("/headings/{heading_id}")
-async def update_heading(
+def update_heading(
     heading_id: str,
     body: JobHeadingUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -334,7 +334,7 @@ async def update_heading(
 
 
 @router.delete("/headings/{heading_id}")
-async def delete_heading(
+def delete_heading(
     heading_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

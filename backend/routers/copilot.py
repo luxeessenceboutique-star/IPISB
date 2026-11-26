@@ -223,7 +223,7 @@ class ConversationPatch(BaseModel):
 
 
 @router.get("/conversations")
-async def list_conversations(
+def list_conversations(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     q: Optional[str] = None,
@@ -236,7 +236,7 @@ async def list_conversations(
 
 
 @router.get("/conversations/{conversation_id}/messages")
-async def conversation_messages(
+def conversation_messages(
     conversation_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -257,7 +257,7 @@ async def conversation_messages(
 
 
 @router.patch("/conversations/{conversation_id}")
-async def update_conversation(
+def update_conversation(
     conversation_id: str,
     body: ConversationPatch,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -271,7 +271,7 @@ async def update_conversation(
 
 
 @router.delete("/conversations/{conversation_id}")
-async def delete_conversation(
+def delete_conversation(
     conversation_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -288,7 +288,7 @@ class MemoryCreate(BaseModel):
 
 
 @router.get("/memories")
-async def list_memories(
+def list_memories(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -296,7 +296,7 @@ async def list_memories(
 
 
 @router.post("/memories")
-async def add_memory(
+def add_memory(
     body: MemoryCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -305,7 +305,7 @@ async def add_memory(
 
 
 @router.delete("/memories/{memory_id}")
-async def delete_memory(
+def delete_memory(
     memory_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -315,7 +315,7 @@ async def delete_memory(
 
 
 @router.delete("/memories")
-async def clear_memories(
+def clear_memories(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -476,7 +476,7 @@ async def confirm_action(
 
 
 @router.post("/actions/{action_id}/cancel")
-async def cancel_action(
+def cancel_action(
     action_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -502,5 +502,5 @@ def jsonable(value: Any) -> Any:
 
 
 @router.get("/health")
-async def copilot_health():
+def copilot_health():
     return {"ok": True, "model": CHAT_MODEL}

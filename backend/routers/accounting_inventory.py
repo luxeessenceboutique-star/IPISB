@@ -136,7 +136,7 @@ def _item_allocations(db: Client, item_id: str) -> list[dict]:
 
 
 @router.get("")
-async def list_inventory(
+def list_inventory(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     q: Optional[str] = None,
@@ -171,7 +171,7 @@ async def list_inventory(
 
 
 @router.get("/alerts")
-async def list_alerts(
+def list_alerts(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -268,7 +268,7 @@ def _table_rows(db: Client, asset_category=None, status=None, q=None) -> list[di
 
 
 @router.get("/table")
-async def inventory_table(
+def inventory_table(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     asset_category: Optional[str] = None,
@@ -282,7 +282,7 @@ async def inventory_table(
 
 
 @router.get("/table/export")
-async def inventory_table_export(
+def inventory_table_export(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     asset_category: Optional[str] = None,
@@ -355,7 +355,7 @@ async def inventory_table_export(
 
 
 @router.get("/catalog")
-async def inventory_catalog(
+def inventory_catalog(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -377,7 +377,7 @@ async def inventory_catalog(
 
 
 @router.get("/{item_id}")
-async def get_inventory_item(
+def get_inventory_item(
     item_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -411,7 +411,7 @@ async def get_inventory_item(
 
 
 @router.post("")
-async def create_inventory_item(
+def create_inventory_item(
     body: InventoryItemCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -472,7 +472,7 @@ async def create_inventory_item(
 
 
 @router.patch("/{item_id}")
-async def update_inventory_item(
+def update_inventory_item(
     item_id: str,
     body: InventoryItemUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -515,7 +515,7 @@ async def update_inventory_item(
 
 
 @router.put("/{item_id}/allocations")
-async def set_allocations(
+def set_allocations(
     item_id: str,
     body: InventoryAllocationsUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -569,7 +569,7 @@ async def set_allocations(
 
 
 @router.delete("/{item_id}")
-async def delete_inventory_item(
+def delete_inventory_item(
     item_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -587,7 +587,7 @@ async def delete_inventory_item(
 # ── Inventory movements ─────────────────────────────────────────────────────
 
 @router.get("/{item_id}/movements")
-async def list_movements(
+def list_movements(
     item_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -602,7 +602,7 @@ async def list_movements(
 
 
 @router.post("/{item_id}/movements")
-async def create_movement(
+def create_movement(
     item_id: str,
     body: InventoryMovementCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],

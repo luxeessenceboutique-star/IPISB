@@ -29,7 +29,7 @@ def _require_member_or_admin(user: CurrentUser, db: Client, group_id: str) -> di
 
 
 @router.get("")
-async def list_groups(
+def list_groups(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -83,7 +83,7 @@ async def list_groups(
 
 
 @router.get("/{group_id}/messages")
-async def list_group_messages(
+def list_group_messages(
     group_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -101,7 +101,7 @@ async def list_group_messages(
 
 
 @router.post("/{group_id}/messages")
-async def create_group_message(
+def create_group_message(
     group_id: str,
     body: GroupMessageCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],

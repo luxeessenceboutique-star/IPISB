@@ -92,7 +92,7 @@ def _enrich(db: Client, ops: list[dict]) -> list[dict]:
 
 
 @router.get("/pending")
-async def list_pending(
+def list_pending(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -124,7 +124,7 @@ def _people(db: Client, ids: list[str]) -> dict[str, str]:
 
 
 @router.get("/inbox")
-async def approvals_inbox(
+def approvals_inbox(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -240,7 +240,7 @@ def PAYMENT_OP_TYPES_CACHE():
 
 
 @router.get("/mine")
-async def list_mine(
+def list_mine(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -469,7 +469,7 @@ async def approve_operation(
 
 
 @router.post("/{op_id}/reject")
-async def reject_operation(
+def reject_operation(
     op_id: str,
     body: ApprovalReject,
     user: Annotated[CurrentUser, Depends(get_current_user)],

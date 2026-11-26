@@ -26,7 +26,7 @@ router = APIRouter(prefix="/meetings", tags=["meetings"])
 
 
 @router.get("")
-async def list_meetings(
+def list_meetings(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -128,7 +128,7 @@ async def list_meetings(
 
 
 @router.post("")
-async def create_meeting(
+def create_meeting(
     body: MeetingCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -201,7 +201,7 @@ async def create_meeting(
 
 
 @router.delete("/{meeting_id}")
-async def delete_meeting(
+def delete_meeting(
     meeting_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -216,7 +216,7 @@ async def delete_meeting(
 
 
 @router.put("/{meeting_id}/activate")
-async def activate(
+def activate(
     meeting_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -233,7 +233,7 @@ async def activate(
 
 
 @router.get("/{meeting_id}/token")
-async def get_join_token(
+def get_join_token(
     meeting_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -297,7 +297,7 @@ async def get_join_token(
 
 
 @router.put("/{meeting_id}/deactivate")
-async def deactivate(
+def deactivate(
     meeting_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

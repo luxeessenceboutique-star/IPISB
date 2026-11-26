@@ -48,7 +48,7 @@ def _employee_ids_for(db: Client, department: Optional[str], position: Optional[
 
 
 @router.get("")
-async def list_daily_tasks(
+def list_daily_tasks(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     employee_id: Optional[str] = None,
@@ -101,7 +101,7 @@ async def list_daily_tasks(
 
 
 @router.post("")
-async def create_daily_task(
+def create_daily_task(
     body: DailyTaskCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -134,7 +134,7 @@ async def create_daily_task(
 
 
 @router.patch("/{task_id}")
-async def update_daily_task(
+def update_daily_task(
     task_id: str,
     body: DailyTaskUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -165,7 +165,7 @@ async def update_daily_task(
 
 
 @router.post("/{task_id}/validate")
-async def validate_daily_task(
+def validate_daily_task(
     task_id: str,
     body: DailyTaskValidate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -204,7 +204,7 @@ async def validate_daily_task(
 
 
 @router.delete("/{task_id}")
-async def delete_daily_task(
+def delete_daily_task(
     task_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -219,7 +219,7 @@ async def delete_daily_task(
 
 
 @router.get("/monthly-summary")
-async def monthly_summary(
+def monthly_summary(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     employee_id: str,

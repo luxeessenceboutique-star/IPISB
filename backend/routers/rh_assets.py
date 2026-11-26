@@ -15,7 +15,7 @@ def _require_admin(user: CurrentUser) -> None:
 
 
 @router.get("")
-async def list_assets(
+def list_assets(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     employee_id: Optional[str] = None,
@@ -37,7 +37,7 @@ async def list_assets(
 
 
 @router.post("")
-async def create_asset(
+def create_asset(
     body: AssetCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -61,7 +61,7 @@ async def create_asset(
 
 
 @router.patch("/{asset_id}")
-async def update_asset(
+def update_asset(
     asset_id: str,
     body: AssetUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -88,7 +88,7 @@ async def update_asset(
 
 
 @router.delete("/{asset_id}")
-async def delete_asset(
+def delete_asset(
     asset_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

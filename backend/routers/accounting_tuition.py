@@ -200,7 +200,7 @@ def _student_names(db: Client, student_ids: list) -> dict[str, dict]:
 
 # ── Endpoints ────────────────────────────────────────────────────────────
 @router.get("/classes")
-async def list_classes(
+def list_classes(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -254,7 +254,7 @@ async def list_classes(
 
 
 @router.get("/class/{class_id}")
-async def class_matrix(
+def class_matrix(
     class_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -461,7 +461,7 @@ async def class_matrix(
 
 
 @router.patch("/class/{class_id}/schedule")
-async def update_schedule(
+def update_schedule(
     class_id: str,
     body: ClassScheduleUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -490,7 +490,7 @@ async def update_schedule(
 
 
 @router.patch("/class/{class_id}/student/{student_id}/plan")
-async def update_plan(
+def update_plan(
     class_id: str,
     student_id: str,
     body: TuitionPlanUpdate,
@@ -525,7 +525,7 @@ async def update_plan(
 
 
 @router.patch("/class/{class_id}/students/plan")
-async def bulk_update_plans(
+def bulk_update_plans(
     class_id: str,
     body: TuitionPlanBulkUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -564,7 +564,7 @@ async def bulk_update_plans(
 
 
 @router.post("/payment")
-async def create_payment(
+def create_payment(
     body: TuitionPaymentCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -685,7 +685,7 @@ def _period_label(pm) -> Optional[str]:
 
 
 @router.get("/payment/{payment_id}/facture")
-async def payment_invoice_pdf(
+def payment_invoice_pdf(
     payment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -734,7 +734,7 @@ async def payment_invoice_pdf(
 
 
 @router.patch("/payment/{payment_id}")
-async def update_payment(
+def update_payment(
     payment_id: str,
     body: TuitionPaymentUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -816,7 +816,7 @@ def perform_payment_delete(db: Client, payment_id: str, user_id: str) -> Optiona
 
 
 @router.delete("/payment/{payment_id}")
-async def delete_payment(
+def delete_payment(
     payment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -936,7 +936,7 @@ async def upload_payment_receipt(
 
 
 @router.get("/payment/attachments/{attachment_id}/download")
-async def download_payment_attachment(
+def download_payment_attachment(
     attachment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -957,7 +957,7 @@ async def download_payment_attachment(
 
 
 @router.delete("/payment/attachments/{attachment_id}")
-async def delete_payment_attachment(
+def delete_payment_attachment(
     attachment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -983,7 +983,7 @@ async def delete_payment_attachment(
 
 
 @router.get("/alerts")
-async def list_alerts(
+def list_alerts(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -1149,7 +1149,7 @@ def _compute_all_students(db: Client) -> list[dict]:
 
 
 @router.get("/students")
-async def list_all_students(
+def list_all_students(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -1197,7 +1197,7 @@ def _fmt_month_amount(amount: float) -> str:
 
 
 @router.get("/students/export/xlsx")
-async def export_students_xlsx(
+def export_students_xlsx(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -1273,7 +1273,7 @@ async def export_students_xlsx(
 
 
 @router.get("/search")
-async def search_students(
+def search_students(
     q: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

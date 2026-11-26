@@ -64,7 +64,7 @@ def _notify_admins_new_quote(db: Client, user: CurrentUser, pr: dict) -> None:
 
 
 @router.get("")
-async def list_quotations(
+def list_quotations(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     purchase_request_id: Optional[str] = None,
@@ -81,7 +81,7 @@ async def list_quotations(
 
 
 @router.post("")
-async def create_quotation(
+def create_quotation(
     body: QuotationCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -124,7 +124,7 @@ async def create_quotation(
 
 
 @router.patch("/{quotation_id}")
-async def update_quotation(
+def update_quotation(
     quotation_id: str,
     body: QuotationUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -146,7 +146,7 @@ async def update_quotation(
 
 
 @router.delete("/{quotation_id}")
-async def delete_quotation(
+def delete_quotation(
     quotation_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -202,7 +202,7 @@ async def upload_quote_attachment(
 
 
 @router.get("/{quotation_id}/attachment")
-async def download_quote_attachment(
+def download_quote_attachment(
     quotation_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

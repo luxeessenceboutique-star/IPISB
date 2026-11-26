@@ -90,7 +90,7 @@ def _render_composed_pdf(title: str, body_html: str) -> bytes:
 # ── Folders ──────────────────────────────────────────────────────────────
 
 @router.get("/folders")
-async def list_folders(
+def list_folders(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -100,7 +100,7 @@ async def list_folders(
 
 
 @router.post("/folders")
-async def create_folder(
+def create_folder(
     body: DocumentFolderCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -131,7 +131,7 @@ async def create_folder(
 
 
 @router.patch("/folders/{folder_id}")
-async def rename_folder(
+def rename_folder(
     folder_id: str,
     body: DocumentFolderUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -169,7 +169,7 @@ def _descendant_folder_ids(all_folders: list[dict], root_id: str) -> list[str]:
 
 
 @router.delete("/folders/{folder_id}")
-async def delete_folder(
+def delete_folder(
     folder_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -201,7 +201,7 @@ async def delete_folder(
 # ── Files ────────────────────────────────────────────────────────────────
 
 @router.get("/files")
-async def list_files(
+def list_files(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -216,7 +216,7 @@ async def list_files(
 
 
 @router.get("/files/{file_id}")
-async def get_file(
+def get_file(
     file_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -279,7 +279,7 @@ async def import_file(
 
 
 @router.post("/files/compose")
-async def compose_file(
+def compose_file(
     body: DocumentFileCompose,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -314,7 +314,7 @@ async def compose_file(
 
 
 @router.patch("/files/{file_id}")
-async def update_file(
+def update_file(
     file_id: str,
     body: DocumentFileUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -363,7 +363,7 @@ async def update_file(
 
 
 @router.get("/files/{file_id}/download")
-async def download_file(
+def download_file(
     file_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -377,7 +377,7 @@ async def download_file(
 
 
 @router.delete("/files/{file_id}")
-async def delete_file(
+def delete_file(
     file_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

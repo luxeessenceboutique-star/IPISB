@@ -190,7 +190,7 @@ async def dashboard_summary(
 
 
 @router.get("/journal")
-async def journal(
+def journal(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     limit: int = 50,
@@ -228,7 +228,7 @@ async def journal(
 
 
 @router.get("/journal/actors")
-async def journal_actors(
+def journal_actors(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):

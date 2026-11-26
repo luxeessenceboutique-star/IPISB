@@ -181,7 +181,7 @@ def _remove_cash_entry(db: Client, note_id: str) -> None:
 
 
 @router.get("")
-async def list_notes(
+def list_notes(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     status: Optional[str] = None,
@@ -208,7 +208,7 @@ async def list_notes(
 
 
 @router.post("")
-async def create_note(
+def create_note(
     body: MissionNoteCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -267,7 +267,7 @@ async def create_note(
 
 
 @router.patch("/{note_id}")
-async def update_note(
+def update_note(
     note_id: str,
     body: MissionNoteUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -322,7 +322,7 @@ async def update_note(
 
 
 @router.delete("/{note_id}")
-async def delete_note(
+def delete_note(
     note_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -356,7 +356,7 @@ def _load_note(db: Client, note_id: str) -> dict:
 
 
 @router.post("/{note_id}/approve")
-async def approve_note(
+def approve_note(
     note_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -389,7 +389,7 @@ async def approve_note(
 
 
 @router.post("/{note_id}/reject")
-async def reject_note(
+def reject_note(
     note_id: str,
     body: ApprovalReject,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -425,7 +425,7 @@ async def reject_note(
 
 
 @router.post("/{note_id}/pay")
-async def pay_note(
+def pay_note(
     note_id: str,
     body: CashNotePay,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -503,7 +503,7 @@ def commit_note_payment(db: Client, note_id: str, updates: dict, user_id: str) -
 
 
 @router.get("/{note_id}/pdf")
-async def export_note_pdf(
+def export_note_pdf(
     note_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -525,7 +525,7 @@ async def export_note_pdf(
 
 # ── Pièces justificatives (scan) de l'avance ─────────────────────────────────
 @router.get("/{note_id}/attachments")
-async def list_note_attachments(
+def list_note_attachments(
     note_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -581,7 +581,7 @@ async def upload_note_attachment(
 
 
 @router.get("/attachments/{attachment_id}/download")
-async def download_note_attachment(
+def download_note_attachment(
     attachment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -599,7 +599,7 @@ async def download_note_attachment(
 
 
 @router.delete("/attachments/{attachment_id}")
-async def delete_note_attachment(
+def delete_note_attachment(
     attachment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

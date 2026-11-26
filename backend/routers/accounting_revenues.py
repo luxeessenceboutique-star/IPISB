@@ -38,7 +38,7 @@ def _shape(rev: dict) -> dict:
 
 
 @router.get("")
-async def list_revenues(
+def list_revenues(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     q: Optional[str] = None,
@@ -108,7 +108,7 @@ async def list_revenues(
 
 
 @router.get("/export/xlsx")
-async def export_revenues_xlsx(
+def export_revenues_xlsx(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     bank: bool = True,
@@ -164,7 +164,7 @@ async def export_revenues_xlsx(
 
 
 @router.get("/by-class")
-async def revenues_by_class(
+def revenues_by_class(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     q: Optional[str] = None,
@@ -230,7 +230,7 @@ async def revenues_by_class(
 
 
 @router.get("/{revenue_id}")
-async def get_revenue(
+def get_revenue(
     revenue_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -253,7 +253,7 @@ async def get_revenue(
 
 
 @router.post("")
-async def create_revenue(
+def create_revenue(
     body: RevenueCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -320,7 +320,7 @@ async def create_revenue(
 
 
 @router.patch("/{revenue_id}")
-async def update_revenue(
+def update_revenue(
     revenue_id: str,
     body: RevenueUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -348,7 +348,7 @@ async def update_revenue(
 
 
 @router.delete("/{revenue_id}")
-async def delete_revenue(
+def delete_revenue(
     revenue_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -435,7 +435,7 @@ async def upload_attachment(
 
 
 @router.get("/attachments/{attachment_id}/download")
-async def download_attachment(
+def download_attachment(
     attachment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -453,7 +453,7 @@ async def download_attachment(
 
 
 @router.delete("/attachments/{attachment_id}")
-async def delete_attachment(
+def delete_attachment(
     attachment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

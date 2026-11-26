@@ -58,7 +58,7 @@ def _require_admin(user: CurrentUser) -> None:
 # ── Job ads ──────────────────────────────────────────────────────────────────
 
 @router.get("/ads")
-async def list_ads(
+def list_ads(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -68,7 +68,7 @@ async def list_ads(
 
 
 @router.post("/ads")
-async def create_ad(
+def create_ad(
     body: JobAdCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -86,7 +86,7 @@ async def create_ad(
 
 
 @router.patch("/ads/{ad_id}")
-async def update_ad(
+def update_ad(
     ad_id: str,
     body: JobAdUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -105,7 +105,7 @@ async def update_ad(
 
 
 @router.delete("/ads/{ad_id}")
-async def delete_ad(
+def delete_ad(
     ad_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -121,7 +121,7 @@ async def delete_ad(
 
 
 @router.get("/ads/{ad_id}/public")
-async def get_public_ad(
+def get_public_ad(
     ad_id: str,
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -286,7 +286,7 @@ async def chat_generate_ad(
 # ── Candidates (employees rows with status='candidate') ──────────────────────
 
 @router.get("/candidates")
-async def list_candidates(
+def list_candidates(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -301,7 +301,7 @@ async def list_candidates(
 
 
 @router.get("/candidates/{candidate_id}")
-async def get_candidate(
+def get_candidate(
     candidate_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -317,7 +317,7 @@ async def get_candidate(
 
 
 @router.post("/candidates")
-async def create_candidate(
+def create_candidate(
     body: CandidateCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -339,7 +339,7 @@ async def create_candidate(
 
 
 @router.patch("/candidates/{candidate_id}")
-async def update_candidate(
+def update_candidate(
     candidate_id: str,
     body: CandidateUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -386,7 +386,7 @@ def _onboarding_email_html(full_name: str, position: str | None, hire_date: str 
 
 
 @router.post("/candidates/{candidate_id}/promote")
-async def promote_candidate(
+def promote_candidate(
     candidate_id: str,
     body: CandidatePromote,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -440,7 +440,7 @@ async def promote_candidate(
 
 
 @router.get("/candidates/{candidate_id}/cv-url")
-async def get_candidate_cv_url(
+def get_candidate_cv_url(
     candidate_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -502,7 +502,7 @@ def _profile_names(db: Client, ids: list[str]) -> dict[str, str]:
 
 
 @router.get("/candidates/{candidate_id}/comments")
-async def list_candidate_comments(
+def list_candidate_comments(
     candidate_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -524,7 +524,7 @@ async def list_candidate_comments(
 
 
 @router.post("/candidates/{candidate_id}/comments")
-async def add_candidate_comment(
+def add_candidate_comment(
     candidate_id: str,
     body: CandidateCommentCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -553,7 +553,7 @@ async def add_candidate_comment(
 
 
 @router.delete("/candidates/{candidate_id}/comments/{comment_id}")
-async def delete_candidate_comment(
+def delete_candidate_comment(
     candidate_id: str,
     comment_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -569,7 +569,7 @@ async def delete_candidate_comment(
 
 
 @router.delete("/candidates/{candidate_id}")
-async def delete_candidate(
+def delete_candidate(
     candidate_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -591,7 +591,7 @@ class InterviewerPoolAdd(BaseModel):
 
 
 @router.get("/interviewers")
-async def list_interviewers(
+def list_interviewers(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -614,7 +614,7 @@ async def list_interviewers(
 
 
 @router.get("/interviewer-pool")
-async def list_interviewer_pool(
+def list_interviewer_pool(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -638,7 +638,7 @@ async def list_interviewer_pool(
 
 
 @router.post("/interviewer-pool")
-async def add_interviewer_pool(
+def add_interviewer_pool(
     body: InterviewerPoolAdd,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -655,7 +655,7 @@ async def add_interviewer_pool(
 
 
 @router.delete("/interviewer-pool/{pool_user_id}")
-async def remove_interviewer_pool(
+def remove_interviewer_pool(
     pool_user_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -694,7 +694,7 @@ def _set_interviewers(db: Client, interview_id: str, interviewer_ids: list[str])
 
 
 @router.get("/interviews")
-async def list_interviews(
+def list_interviews(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     candidate_id: Optional[str] = None,
@@ -719,7 +719,7 @@ async def list_interviews(
 
 
 @router.post("/interviews")
-async def schedule_interview(
+def schedule_interview(
     body: InterviewCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -756,7 +756,7 @@ async def schedule_interview(
 
 
 @router.patch("/interviews/{interview_id}/status")
-async def update_interview_status(
+def update_interview_status(
     interview_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -774,7 +774,7 @@ async def update_interview_status(
 
 
 @router.patch("/interviews/{interview_id}")
-async def update_interview(
+def update_interview(
     interview_id: str,
     body: InterviewUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -807,7 +807,7 @@ async def update_interview(
 
 
 @router.delete("/interviews/{interview_id}")
-async def delete_interview(
+def delete_interview(
     interview_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -828,7 +828,7 @@ async def delete_interview(
 # entretien (pas par interviewer), voir models.py pour la structure.
 
 @router.get("/interviews/{interview_id}/evaluation")
-async def get_interview_evaluation(
+def get_interview_evaluation(
     interview_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -839,7 +839,7 @@ async def get_interview_evaluation(
 
 
 @router.put("/interviews/{interview_id}/evaluation")
-async def save_interview_evaluation(
+def save_interview_evaluation(
     interview_id: str,
     body: InterviewEvaluationUpsert,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -878,7 +878,7 @@ async def save_interview_evaluation(
 # ── Interview time slots ──────────────────────────────────────────────────
 
 @router.get("/slots")
-async def list_slots(
+def list_slots(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     ad_id: Optional[str] = None,
@@ -904,7 +904,7 @@ async def list_slots(
 
 
 @router.post("/slots")
-async def create_slots(
+def create_slots(
     body: List[SlotCreate],
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -933,7 +933,7 @@ async def create_slots(
 
 
 @router.patch("/slots/{slot_id}")
-async def update_slot(
+def update_slot(
     slot_id: str,
     body: SlotUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -957,7 +957,7 @@ async def update_slot(
 
 
 @router.delete("/slots/{slot_id}")
-async def delete_slot(
+def delete_slot(
     slot_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

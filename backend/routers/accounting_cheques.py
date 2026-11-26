@@ -549,7 +549,7 @@ def _filtered(
 
 
 @router.get("")
-async def list_cheques(
+def list_cheques(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     mode: Optional[str] = None,
@@ -620,7 +620,7 @@ def _attach_order_and_signatures(db: Client, items: list[dict], rows: list[dict]
 
 
 @router.get("/stats")
-async def cheque_stats(
+def cheque_stats(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     mode: Optional[str] = None,
@@ -733,7 +733,7 @@ def _order_numbers(db: Client, rows: list[dict]) -> dict[str, str]:
 
 
 @router.get("/export/xlsx")
-async def export_cheques_xlsx(
+def export_cheques_xlsx(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     mode: Optional[str] = None,
@@ -813,7 +813,7 @@ async def export_cheques_xlsx(
 # ── Saisie / correction manuelle ─────────────────────────────────────────────
 
 @router.post("")
-async def create_cheque(
+def create_cheque(
     body: ChequeCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -862,7 +862,7 @@ def _load(db: Client, cheque_id: str) -> dict:
 
 
 @router.patch("/{cheque_id}")
-async def update_cheque(
+def update_cheque(
     cheque_id: str,
     body: ChequeUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -894,7 +894,7 @@ async def update_cheque(
 
 
 @router.post("/{cheque_id}/status")
-async def set_cheque_status(
+def set_cheque_status(
     cheque_id: str,
     body: ChequeStatusUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -951,7 +951,7 @@ async def set_cheque_status(
 
 
 @router.delete("/{cheque_id}")
-async def delete_cheque(
+def delete_cheque(
     cheque_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

@@ -39,7 +39,7 @@ def _floor_rank(floor: str) -> int:
 
 
 @router.get("")
-async def list_locaux(
+def list_locaux(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
     floor: Optional[str] = None,
@@ -59,7 +59,7 @@ async def list_locaux(
 
 
 @router.post("")
-async def create_local(
+def create_local(
     body: LocalCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -92,7 +92,7 @@ async def create_local(
 
 
 @router.patch("/{local_id}")
-async def update_local(
+def update_local(
     local_id: str,
     body: LocalUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -126,7 +126,7 @@ async def update_local(
 
 
 @router.delete("/{local_id}")
-async def delete_local(
+def delete_local(
     local_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -210,7 +210,7 @@ async def upload_local_photo(
 
 
 @router.delete("/{local_id}/photo")
-async def delete_local_photo(
+def delete_local_photo(
     local_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],

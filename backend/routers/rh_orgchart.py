@@ -14,7 +14,7 @@ def _require_admin(user: CurrentUser) -> None:
 
 
 @router.get("")
-async def get_orgchart(
+def get_orgchart(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -48,7 +48,7 @@ async def get_orgchart(
 
 
 @router.post("/projects")
-async def create_project(
+def create_project(
     body: OrgProjectCreate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -63,7 +63,7 @@ async def create_project(
 
 
 @router.patch("/projects/{project_id}")
-async def update_project(
+def update_project(
     project_id: str,
     body: OrgProjectUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -82,7 +82,7 @@ async def update_project(
 
 
 @router.delete("/projects/{project_id}")
-async def delete_project(
+def delete_project(
     project_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
@@ -99,7 +99,7 @@ async def delete_project(
 
 
 @router.post("/projects/{project_id}/members")
-async def add_member(
+def add_member(
     project_id: str,
     body: OrgMemberAdd,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -121,7 +121,7 @@ async def add_member(
 
 
 @router.patch("/projects/{project_id}/members/{employee_id}")
-async def update_member_role(
+def update_member_role(
     project_id: str,
     employee_id: str,
     body: OrgMemberRoleUpdate,
@@ -141,7 +141,7 @@ async def update_member_role(
 
 
 @router.delete("/projects/{project_id}/members/{employee_id}")
-async def remove_member(
+def remove_member(
     project_id: str,
     employee_id: str,
     user: Annotated[CurrentUser, Depends(get_current_user)],
@@ -154,7 +154,7 @@ async def remove_member(
 
 
 @router.get("/positions")
-async def list_positions(
+def list_positions(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
@@ -164,7 +164,7 @@ async def list_positions(
 
 
 @router.put("/positions/{employee_id}")
-async def save_position(
+def save_position(
     employee_id: str,
     body: OrgPositionUpdate,
     user: Annotated[CurrentUser, Depends(get_current_user)],
