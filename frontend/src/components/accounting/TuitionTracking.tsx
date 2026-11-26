@@ -189,6 +189,10 @@ const th: React.CSSProperties = { textAlign: "left", padding: "10px 12px", fontS
 const td: React.CSSProperties = { padding: "10px 12px", fontSize: 13, color: PAL.ink, borderBottom: `1px solid ${PAL.line}`, whiteSpace: "nowrap" };
 const tdNum: React.CSSProperties = { ...td, fontFamily: mono, textAlign: "right" };
 const thNum: React.CSSProperties = { ...th, textAlign: "right" };
+// Colonnes figées à gauche (Statut + Élève) du tableau de suivi.
+const STATUS_COL_W = 130;
+const NAME_COL_W = 200;
+const STICKY_EDGE = `inset -1px 0 0 ${PAL.line}, 6px 0 8px -6px oklch(0% 0 0 / .12)`;
 const fieldStyle: React.CSSProperties = { marginTop: 6, marginBottom: 14, width: "100%", padding: "10px 13px", border: `1px solid ${PAL.line}`, borderRadius: 10, fontFamily: sans, fontSize: 14, color: PAL.ink, background: PAL.paper, outline: "none", boxSizing: "border-box" };
 const labelStyle: React.CSSProperties = { fontFamily: sans, fontSize: 11, fontWeight: 600, color: PAL.muted, letterSpacing: ".1em", textTransform: "uppercase" };
 
@@ -796,12 +800,16 @@ export function AccountingTuitionTracking({ readOnly = false }: { readOnly?: boo
             <span style={{ fontSize: 12, color: PAL.muted }}>Payé en retard (comportement)</span>
           </span>
         </div>
-        <div className="dash-card" style={{ padding: 0, overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 900 }}>
+        {/* Boîte de défilement à hauteur d'écran : la barre de défilement
+            horizontale reste toujours visible (plus besoin de descendre en bas
+            du tableau), l'en-tête reste en haut et Statut + Élève restent figés
+            à gauche pendant le défilement horizontal. */}
+        <div className="dash-card tuition-scroll" style={{ padding: 0, overflow: "auto", maxHeight: "calc(100vh - 170px)" }}>
+          <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0, minWidth: 900 }}>
             <thead>
               <tr>
-                <th style={{ ...th, position: "sticky", left: 0, zIndex: 1 }}>Statut</th>
-                <th style={th}>Élève</th>
+                <th style={{ ...th, position: "sticky", top: 0, left: 0, zIndex: 4, width: STATUS_COL_W, minWidth: STATUS_COL_W }}>Statut</th>
+                <th style={{ ...th, position: "sticky", top: 0, left: STATUS_COL_W, zIndex: 4, minWidth: NAME_COL_W, boxShadow: STICKY_EDGE }}>Élève</th>
                 <th style={th}>N° insc.</th>
                 <th style={thNum}>Frais d'inscription</th>
                 <th style={thNum}>Mensualité</th>
@@ -824,7 +832,7 @@ export function AccountingTuitionTracking({ readOnly = false }: { readOnly?: boo
                 return (
                   <tr key={s.student_id} ref={isHi ? highlightRow : undefined}
                       style={{ opacity: faded ? 0.7 : 1, background: isHi ? "oklch(97% 0.035 175)" : undefined, transition: "background .4s", boxShadow: isHi ? "inset 3px 0 0 var(--pal-primary)" : undefined }}>
-                    <td style={{ ...td, position: "sticky", left: 0, background: stickyBg, zIndex: 1 }}>
+                    <td style={{ ...td, position: "sticky", left: 0, background: stickyBg, zIndex: 2, width: STATUS_COL_W, minWidth: STATUS_COL_W }}>
                       {canEdit ? (
                         <select value={s.enrollment_status} onChange={e => setStatus(s, e.target.value)}
                           className={`chip-c ${ENROLL[s.enrollment_status]?.tone ?? ""}`}
@@ -837,7 +845,7 @@ export function AccountingTuitionTracking({ readOnly = false }: { readOnly?: boo
                         </span>
                       )}
                     </td>
-                    <td style={td}>
+                    <td style={{ ...td, position: "sticky", left: STATUS_COL_W, background: stickyBg, zIndex: 2, minWidth: NAME_COL_W, boxShadow: STICKY_EDGE }}>
                       <div style={{ fontWeight: 600 }}>{s.full_name}</div>
                       {(badge || (!faded && (s.late_behavior_count > 0 || s.overdue_level))) && (
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 5 }}>
