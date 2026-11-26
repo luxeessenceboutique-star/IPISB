@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import {
   Video, VideoOff, Mic, MicOff, MonitorUp, LayoutGrid, MessageSquare, PhoneOff,
   Link2, Users, Clock, Lock, Building2, GraduationCap, Landmark, Briefcase,
-  Sparkles, LogIn, Copy, Loader2, Hash,
+  Sparkles, LogIn, Copy, Loader2, Hash, Settings2, AlertTriangle, X, Volume2,
 } from "lucide-react";
 import { PageHead, SectionLabel } from "@/components/dashboard/ui";
 import { MeetingCopilot, type MeetingApi } from "@/components/meeting/MeetingCopilot";
@@ -65,7 +65,95 @@ type JitsiApi = {
   removeListener?: (ev: string, fn: (...a: any[]) => void) => void;
   getNumberOfParticipants: () => number;
   dispose: () => void;
+  // Choix des périphériques (API Jitsi externe).
+  getAvailableDevices?: () => Promise<Partial<Record<DeviceKind, { deviceId: string; label: string }[]>>>;
+  getCurrentDevices?: () => Promise<Partial<Record<DeviceKind, { deviceId: string; label: string } | undefined>>>;
+  setAudioInputDevice?: (label: string, deviceId: string) => void;
+  setAudioOutputDevice?: (label: string, deviceId: string) => void;
+  setVideoInputDevice?: (label: string, deviceId: string) => void;
 };
+type DeviceKind = "audioInput" | "audioOutput" | "videoInput";
+
+// Erreurs remontées par Jitsi (événements micError / cameraError) → même
+// diagnostic clair que l'aperçu, au lieu d'un échec silencieux.
+const JITSI_GUM_ERR: Record<string, string> = {
+  "gum.permission_denied": "NotAllowedError",
+  "gum.not_found": "NotFoundError",
+  "gum.constraint_failed": "OverconstrainedError",
+  "gum.unsupported_resolution": "OverconstrainedError",
+  "gum.general": "NotReadableError",
+  "gum.trackerror": "NotReadableError",
+};
+function jitsiDeviceError(e: { type?: string; message?: string } | undefined, kind: "micro" | "caméra"): string {
+  const name = JITSI_GUM_ERR[e?.type ?? ""] ?? "";
+  return describeMediaError(Object.assign(new Error(e?.message ?? ""), { name }), kind);
+}
+
+// ── Choix micro / caméra / haut-parleur pendant la réunion ───────────────────
+function DevicePicker({ api, onClose }: { api: JitsiApi; onClose: () => void }) {
+  const [devices, setDevices] = useState<Partial<Record<DeviceKind, { deviceId: string; label: string }[]>>>({});
+  const [current, setCurrent] = useState<Partial<Record<DeviceKind, string>>>({});
+  const [loading, setLoading] = useState(true);
+
+  const refresh = useCallback(async () => {
+    try {
+      const [all, cur] = await Promise.all([api.getAvailableDevices?.(), api.getCurrentDevices?.()]);
+      setDevices(all ?? {});
+      setCurrent({
+        audioInput: cur?.audioInput?.deviceId, audioOutput: cur?.audioOutput?.deviceId, videoInput: cur?.videoInput?.deviceId,
+      });
+    } catch { /* API indisponible : listes vides */ }
+    finally { setLoading(false); }
+  }, [api]);
+
+  useEffect(() => {
+    refresh();
+    // Casque branché / débranché pendant la réunion → liste à jour.
+    const md = navigator.mediaDevices;
+    md?.addEventListener?.("devicechange", refresh);
+    return () => md?.removeEventListener?.("devicechange", refresh);
+  }, [refresh]);
+
+  function pick(kind: DeviceKind, deviceId: string) {
+    const d = devices[kind]?.find(x => x.deviceId === deviceId);
+    if (!d) return;
+    if (kind === "audioInput") api.setAudioInputDevice?.(d.label, d.deviceId);
+    if (kind === "audioOutput") api.setAudioOutputDevice?.(d.label, d.deviceId);
+    if (kind === "videoInput") api.setVideoInputDevice?.(d.label, d.deviceId);
+    setCurrent(c => ({ ...c, [kind]: deviceId }));
+    toast.success(`${kind === "videoInput" ? "Caméra" : kind === "audioInput" ? "Micro" : "Haut-parleur"} : ${d.label || "périphérique choisi"}`);
+  }
+
+  const row = (kind: DeviceKind, label: string, Icon: typeof Mic) => {
+    const list = devices[kind] ?? [];
+    return (
+      <label className="cf-dev-row">
+        <span className="cf-dev-label"><Icon size={14} strokeWidth={2} />{label}</span>
+        {list.length ? (
+          <select className="u-input" value={current[kind] ?? ""} onChange={e => pick(kind, e.target.value)}>
+            {!current[kind] && <option value="">— Choisir —</option>}
+            {list.map((d, i) => <option key={d.deviceId || i} value={d.deviceId}>{d.label || `${label} ${i + 1}`}</option>)}
+          </select>
+        ) : (
+          <span className="cf-dev-none">{loading ? "Recherche…" : kind === "audioOutput" ? "Choix non pris en charge par ce navigateur" : "Aucun périphérique détecté"}</span>
+        )}
+      </label>
+    );
+  };
+
+  return (
+    <div className="cf-dev-pop anim-pop" role="dialog" aria-label="Micro et caméra">
+      <div className="cf-dev-head">
+        <strong>Micro et caméra</strong>
+        <button type="button" className="cf-dev-x" onClick={onClose} aria-label="Fermer"><X size={15} /></button>
+      </div>
+      {row("audioInput", "Micro", Mic)}
+      {row("videoInput", "Caméra", Video)}
+      {row("audioOutput", "Haut-parleur", Volume2)}
+      <p className="cf-dev-hint">Pas de son ou d'image ? Vérifiez l'autorisation (icône 🔒 à gauche de l'adresse) et fermez Teams / Zoom / un autre onglet de réunion.</p>
+    </div>
+  );
+}
 declare global { interface Window { JitsiMeetExternalAPI?: new (domain: string, opts: Record<string, unknown>) => JitsiApi } }
 
 const scriptCache = new Map<string, Promise<void>>();
@@ -107,6 +195,8 @@ function ConferenceRoom({ session, startMuted, onLeave }: {
   const [copilotOpen, setCopilotOpen] = useState(false);
   const [copilotActive, setCopilotActive] = useState(false);
   const [source, setSource] = useState<CopilotSource | null>(null);
+  const [devError, setDevError] = useState<string | null>(null);
+  const [devicesOpen, setDevicesOpen] = useState(false);
 
   const leave = useCallback(() => {
     if (leftRef.current) return;
@@ -143,6 +233,8 @@ function ConferenceRoom({ session, startMuted, onLeave }: {
       api.addListener("videoMuteStatusChanged", (e: { muted: boolean }) => setVideoMuted(e.muted));
       api.addListener("screenSharingStatusChanged", (e: { on: boolean }) => setSharing(e.on));
       api.addListener("readyToClose", leave);
+      api.addListener("micError", (e: { type?: string; message?: string }) => setDevError(jitsiDeviceError(e, "micro")));
+      api.addListener("cameraError", (e: { type?: string; message?: string }) => setDevError(jitsiDeviceError(e, "caméra")));
     }).catch(() => { if (!disposed) setFallback(true); });
     return () => { disposed = true; apiRef.current?.dispose(); apiRef.current = null; setMeetingApi(null); };
   }, [session, startMuted, leave]);
@@ -197,6 +289,14 @@ function ConferenceRoom({ session, startMuted, onLeave }: {
         ) : (
           <>
             <div ref={hostRef} className="cf-host" />
+            {devError && (
+              <div className="cf-dev-banner" role="alert">
+                <AlertTriangle size={16} strokeWidth={2} />
+                <span>{devError}</span>
+                <button type="button" onClick={() => { setDevicesOpen(true); setDevError(null); }}>Choisir un autre appareil</button>
+                <button type="button" className="cf-dev-x" onClick={() => setDevError(null)} aria-label="Fermer"><X size={14} /></button>
+              </div>
+            )}
             {!joined && (
               <div className="cf-connecting">
                 <span className="cf-orb" />
@@ -227,6 +327,12 @@ function ConferenceRoom({ session, startMuted, onLeave }: {
           <button type="button" className={sharing ? "cf-ctl is-on" : "cf-ctl"} onClick={() => cmd("toggleShareScreen")} aria-pressed={sharing} title="Partager l'écran">
             <MonitorUp size={19} strokeWidth={1.9} />
           </button>
+          <span style={{ position: "relative", display: "inline-flex" }}>
+            <button type="button" className={devicesOpen ? "cf-ctl is-on" : "cf-ctl"} onClick={() => setDevicesOpen(v => !v)} aria-pressed={devicesOpen} title="Choisir le micro, la caméra, le haut-parleur">
+              <Settings2 size={19} strokeWidth={1.9} />
+            </button>
+            {devicesOpen && apiRef.current && <DevicePicker api={apiRef.current} onClose={() => setDevicesOpen(false)} />}
+          </span>
           <button type="button" className="cf-ctl" onClick={() => cmd("toggleTileView")} title="Vue mosaïque">
             <LayoutGrid size={19} strokeWidth={1.9} />
           </button>
@@ -244,73 +350,103 @@ function ConferenceRoom({ session, startMuted, onLeave }: {
 }
 
 // ── Aperçu caméra / micro avant d'entrer ──────────────────────────────────────
-function DevicePreview({ mic, cam, onMic, onCam, name }: {
+// Micro et caméra sont demandés SÉPARÉMENT : avant, une seule demande groupée
+// échouait en bloc dès qu'un des deux manquait (PC sans webcam, caméra prise
+// par Teams…) et l'utilisateur perdait aussi son micro. Le parent est prévenu
+// de ce qui marche vraiment, pour entrer avec le périphérique en panne coupé.
+export type DeviceStatus = { micOk: boolean; camOk: boolean };
+
+function DevicePreview({ mic, cam, onMic, onCam, name, onStatus }: {
   mic: boolean; cam: boolean; onMic: () => void; onCam: () => void; name: string;
+  onStatus: (s: DeviceStatus) => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [level, setLevel] = useState(0);
-  const [denied, setDenied] = useState<string | null>(null);
+  const [micErr, setMicErr] = useState<string | null>(null);
+  const [camErr, setCamErr] = useState<string | null>(null);
+  const statusRef = useRef(onStatus);
+  statusRef.current = onStatus;
 
   useEffect(() => {
-    if (!mic && !cam) return;
-    let stream: MediaStream | null = null;
+    setMicErr(null); setCamErr(null);
+    if (!mic && !cam) { statusRef.current({ micOk: true, camOk: true }); return; }
+    const streams: MediaStream[] = [];
     let raf = 0;
     let ctx: AudioContext | null = null;
     let cancelled = false;
     const pre = mediaAvailable();
-    if (!pre.ok) { setDenied(pre.reason); return; }
-    navigator.mediaDevices.getUserMedia({ video: cam, audio: mic }).then(s => {
-      if (cancelled) { s.getTracks().forEach(t => t.stop()); return; }
-      stream = s; setDenied(null);
-      if (videoRef.current && cam) videoRef.current.srcObject = s;
-      if (mic && s.getAudioTracks().length) {
+    if (!pre.ok) {
+      if (mic) setMicErr(pre.reason);
+      if (cam) setCamErr(pre.reason);
+      statusRef.current({ micOk: !mic, camOk: !cam });
+      return;
+    }
+    const gum = (c: MediaStreamConstraints) => navigator.mediaDevices.getUserMedia(c);
+    Promise.allSettled([
+      mic ? gum({ audio: { echoCancellation: true, noiseSuppression: true } }) : Promise.resolve(null),
+      cam ? gum({ video: true }) : Promise.resolve(null),
+    ]).then(([a, v]) => {
+      const aStream = a.status === "fulfilled" ? a.value : null;
+      const vStream = v.status === "fulfilled" ? v.value : null;
+      if (cancelled) { [aStream, vStream].forEach(st => st?.getTracks().forEach(t => t.stop())); return; }
+      if (aStream) streams.push(aStream);
+      if (vStream) streams.push(vStream);
+      setMicErr(a.status === "rejected" ? describeMediaError(a.reason, "micro") : null);
+      setCamErr(v.status === "rejected" ? describeMediaError(v.reason, "caméra") : null);
+      statusRef.current({ micOk: !mic || !!aStream, camOk: !cam || !!vStream });
+      if (vStream && videoRef.current) videoRef.current.srcObject = vStream;
+      if (aStream) {
         ctx = new AudioContext();
         const an = ctx.createAnalyser(); an.fftSize = 256;
-        ctx.createMediaStreamSource(s).connect(an);
+        ctx.createMediaStreamSource(aStream).connect(an);
         const buf = new Uint8Array(an.frequencyBinCount);
         const loop = () => {
           an.getByteFrequencyData(buf);
-          setLevel(Math.min(1, buf.reduce((a, v) => a + v, 0) / buf.length / 70));
+          setLevel(Math.min(1, buf.reduce((acc, x) => acc + x, 0) / buf.length / 70));
           raf = requestAnimationFrame(loop);
         };
         loop();
       }
-    }).catch(err => { if (!cancelled) setDenied(describeMediaError(err, cam ? "caméra et micro" : "micro")); });
+    });
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
       ctx?.close().catch(() => {});
-      stream?.getTracks().forEach(t => t.stop());
+      streams.forEach(st => st.getTracks().forEach(t => t.stop()));
       setLevel(0);
     };
   }, [mic, cam]);
 
   const initials = name.replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "·";
+  const micLive = mic && !micErr;
 
   return (
     <div className="cf-preview">
       <div className="cf-video">
-        {cam && !denied ? <video ref={videoRef} autoPlay playsInline muted /> : (
+        {cam && !camErr ? <video ref={videoRef} autoPlay playsInline muted /> : (
           <div className="cf-video-off">
             <span className="cf-avatar">{initials}</span>
-            <small>{denied ?? "Caméra désactivée"}</small>
+            <small>{camErr ?? "Caméra désactivée"}</small>
           </div>
         )}
         <div className="cf-name-tag">{name}</div>
-        {mic && !denied && (
+        {micLive && (
           <div className="cf-meter" aria-hidden>
             {[0, 1, 2, 3, 4].map(i => <i key={i} style={{ transform: `scaleY(${0.2 + Math.max(0, level - i * 0.12) * 2})` }} />)}
           </div>
         )}
       </div>
+      {micErr && (
+        <div className="cf-dev-warn" role="alert"><MicOff size={14} strokeWidth={2} /><span>{micErr}</span></div>
+      )}
       <div className="cf-preview-ctl">
-        <button type="button" className={mic ? "cf-ctl" : "cf-ctl is-off"} onClick={onMic} aria-pressed={mic} title={mic ? "Entrer micro coupé" : "Entrer micro activé"}>
-          {mic ? <Mic size={18} strokeWidth={1.9} /> : <MicOff size={18} strokeWidth={1.9} />}
+        <button type="button" className={micLive ? "cf-ctl" : "cf-ctl is-off"} onClick={onMic} aria-pressed={mic} title={mic ? "Entrer micro coupé" : "Entrer micro activé"}>
+          {micLive ? <Mic size={18} strokeWidth={1.9} /> : <MicOff size={18} strokeWidth={1.9} />}
         </button>
-        <button type="button" className={cam ? "cf-ctl" : "cf-ctl is-off"} onClick={onCam} aria-pressed={cam} title={cam ? "Entrer caméra coupée" : "Entrer caméra activée"}>
-          {cam ? <Video size={18} strokeWidth={1.9} /> : <VideoOff size={18} strokeWidth={1.9} />}
+        <button type="button" className={cam && !camErr ? "cf-ctl" : "cf-ctl is-off"} onClick={onCam} aria-pressed={cam} title={cam ? "Entrer caméra coupée" : "Entrer caméra activée"}>
+          {cam && !camErr ? <Video size={18} strokeWidth={1.9} /> : <VideoOff size={18} strokeWidth={1.9} />}
         </button>
-        <span className="cf-preview-hint">Vous entrerez {mic ? "micro activé" : "micro coupé"} · {cam ? "caméra activée" : "caméra coupée"}</span>
+        <span className="cf-preview-hint">Vous entrerez {micLive ? "micro activé" : "micro coupé"} · {cam && !camErr ? "caméra activée" : "caméra coupée"}</span>
       </div>
     </div>
   );
@@ -330,6 +466,7 @@ function SalleConferencePage() {
   const [joiningKey, setJoiningKey] = useState<string | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [muted, setMuted] = useState({ audio: false, video: false });
+  const [devStatus, setDevStatus] = useState<DeviceStatus>({ micOk: true, camOk: true });
 
   useEffect(() => {
     api.get("/api/conference-rooms")
@@ -348,7 +485,9 @@ function SalleConferencePage() {
         ? `/api/conference-rooms/${target.room.key}/token`
         : `/api/conference-rooms/instant/${target.code}/token`;
       const res = await api.get(url);
-      setMuted({ audio: !mic, video: !cam });
+      // Un périphérique en échec dans l'aperçu entre coupé : sinon Jitsi
+      // tente de l'ouvrir, échoue et l'utilisateur ne comprend pas pourquoi.
+      setMuted({ audio: !mic || !devStatus.micOk, video: !cam || !devStatus.camOk });
       setSession({ target, token: res.token, appId: res.app_id, room: res.room, displayName: res.display_name ?? displayName });
     } catch (e: any) {
       toast.error(e?.message ?? "Impossible de rejoindre la salle.");
@@ -392,7 +531,7 @@ function SalleConferencePage() {
       <div className="cf-lobby">
         <div className="dash-card cf-card">
           <div className="mono-eyebrow" style={{ marginBottom: 10 }}>Avant d'entrer · vérifiez votre caméra et votre micro</div>
-          <DevicePreview mic={mic} cam={cam} onMic={() => setMic(v => !v)} onCam={() => setCam(v => !v)} name={displayName} />
+          <DevicePreview mic={mic} cam={cam} onMic={() => setMic(v => !v)} onCam={() => setCam(v => !v)} name={displayName} onStatus={setDevStatus} />
         </div>
 
         <div className="cf-side">
