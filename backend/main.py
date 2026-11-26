@@ -20,6 +20,7 @@ from routers import accounting_purchase_requests, accounting_quotations
 from routers import accounting_receptions, accounting_payments, accounting_inventory
 from routers import accounting_locaux
 from routers import accounting_inventory_categories
+from routers import accounting_purchase_services
 from routers import rh_employees, rh_leaves, rh_payroll, rh_performance, employee_files
 from routers import rh_departments, rh_contract_types, rh_assets, rh_onboarding
 from routers import rh_recruitment, rh_orgchart, rh_training, rh_talents
@@ -122,6 +123,7 @@ app.include_router(accounting_payments.router, prefix="/api")
 app.include_router(accounting_inventory.router, prefix="/api")
 app.include_router(accounting_locaux.router, prefix="/api")
 app.include_router(accounting_inventory_categories.router, prefix="/api")
+app.include_router(accounting_purchase_services.router, prefix="/api")
 app.include_router(rh_employees.router, prefix="/api")
 app.include_router(employee_files.router, prefix="/api")
 app.include_router(rh_leaves.router, prefix="/api")

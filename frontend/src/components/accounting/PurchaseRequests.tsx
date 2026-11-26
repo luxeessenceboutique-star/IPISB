@@ -29,8 +29,6 @@ const STATUS: Record<string, { label: string; tone: string }> = {
   retournee:       { label: "Retournée",       tone: "chip-c-amber" },
   annulee:         { label: "Annulée",         tone: "chip-c-red" },
 };
-// Liste des services de l'établissement (ajustez selon votre organisation)
-const SERVICES = ["Direction", "Scolarité", "Comptabilité", "Ressources humaines", "Informatique", "Économat / Logistique", "Pédagogie", "Communication", "Maintenance"];
 const REQ_TYPE: Record<string, string> = { nouveau_besoin: "Nouveau besoin", renouvellement: "Renouvellement" };
 // Critères de conformité standard (cases à cocher).
 const CONFORMITY: Record<string, string> = {
@@ -119,6 +117,67 @@ function Backdrop({ children, width = 560, z = 200, dim = 0.45 }: { children: Re
         {children}
       </div>
     </div>
+  );
+}
+
+// ── Sélecteur de service (L91) — liste gérée en base ; l'admin peut en
+// ajouter directement depuis le formulaire (option « + Ajouter un service »).
+type PurchaseService = { id: string; label: string };
+const ADD_SERVICE = "__add_service__";
+
+function ServiceSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const { roles } = useAuth();
+  const isAdmin = roles.includes("admin");
+  const [services, setServices] = useState<PurchaseService[]>([]);
+  const [adding, setAdding] = useState(false);
+  const [label, setLabel] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api.get("/api/accounting/purchase-services").then((r: PurchaseService[]) => setServices(r ?? [])).catch(() => setServices([]));
+  }, []);
+
+  async function add() {
+    const l = label.trim();
+    if (!l) { toast.error("Saisissez le nom du service."); return; }
+    setBusy(true);
+    try {
+      const row: PurchaseService = await api.post("/api/accounting/purchase-services", { label: l });
+      setServices(ss => [...ss, row]);
+      onChange(row.label);
+      setAdding(false); setLabel("");
+      toast.success(`Service « ${row.label} » ajouté.`);
+    } catch (err: any) {
+      toast.error(err?.message ?? "Impossible d'ajouter le service.");
+    } finally { setBusy(false); }
+  }
+
+  if (adding) {
+    return (
+      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+        <input
+          className="u-input" autoFocus placeholder="Nom du nouveau service" style={{ ...fieldStyle, flex: 1 }}
+          value={label} onChange={e => setLabel(e.target.value)}
+          onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); add(); } if (e.key === "Escape") setAdding(false); }}
+        />
+        <button type="button" className="btn-c-primary" disabled={busy} onClick={add} title="Ajouter" style={{ marginTop: 6, marginBottom: 14, padding: "9px 11px" }}><Check size={15} /></button>
+        <button type="button" className="btn-c-ghost" disabled={busy} onClick={() => { setAdding(false); setLabel(""); }} title="Annuler" style={{ marginTop: 6, marginBottom: 14, padding: "9px 11px" }}><X size={15} /></button>
+      </div>
+    );
+  }
+
+  // Une DA existante peut porter un service supprimé depuis : on le garde affiché.
+  const known = services.some(s => s.label === value);
+  return (
+    <select
+      className="u-input" style={fieldStyle} value={value}
+      onChange={e => { if (e.target.value === ADD_SERVICE) setAdding(true); else onChange(e.target.value); }}
+    >
+      <option value="">— Choisir un service —</option>
+      {value && !known && <option value={value}>{value}</option>}
+      {services.map(s => <option key={s.id} value={s.label}>{s.label}</option>)}
+      {isAdmin && <option value={ADD_SERVICE}>+ Ajouter un service…</option>}
+    </select>
   );
 }
 
@@ -319,10 +378,7 @@ function CreateModal({ categories, onClose, onSaved }: { categories: Category[];
           <div><label style={labelStyle}>Société</label><input className="u-input" style={fieldStyle} value={form.company} onChange={e => set("company", e.target.value)} /></div>
           <div>
             <label style={labelStyle}>Service</label>
-            <select className="u-input" style={fieldStyle} value={form.service} onChange={e => set("service", e.target.value)}>
-              <option value="">— Choisir un service —</option>
-              {SERVICES.map(s => <option key={s} value={s}>{s}</option>)}
-            </select>
+            <ServiceSelect value={form.service} onChange={v => set("service", v)} />
           </div>
           <div>
             <label style={labelStyle}>Demandeur</label>
@@ -809,10 +865,7 @@ function DetailModal({ prId, suppliers, categories, onClose, onChanged }: {
               <div><label style={labelStyle}>Société</label><input className="u-input" style={fieldStyle} value={editForm.company} onChange={e => setEditField("company", e.target.value)} /></div>
               <div>
                 <label style={labelStyle}>Service</label>
-                <select className="u-input" style={fieldStyle} value={editForm.service} onChange={e => setEditField("service", e.target.value)}>
-                  <option value="">— Choisir un service —</option>
-                  {SERVICES.map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
+                <ServiceSelect value={editForm.service} onChange={v => setEditField("service", v)} />
               </div>
               <div><label style={labelStyle}>Demandeur</label><input className="u-input" style={fieldStyle} value={editForm.requester_name} onChange={e => setEditField("requester_name", e.target.value)} /></div>
               <div><label style={labelStyle}>Code analytique</label><input className="u-input" placeholder="ex. BUD-2026-FORM-01" style={fieldStyle} value={editForm.project} onChange={e => setEditField("project", e.target.value)} /></div>

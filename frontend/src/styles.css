@@ -771,3 +771,12 @@
 .dash-cmd-txt { position: relative; height: 20px; overflow: hidden; font-size: 13.5px; color: var(--pal-text); }
 .dash-cmd-txt span { position: absolute; inset: 0; opacity: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: cmd-swap 9.6s cubic-bezier(.22,1,.36,1) infinite; }
 @media (prefers-reduced-motion: reduce) { .dash-hero-mesh, .dash-cmd-txt span { animation: none !important; } .dash-cmd-txt span:first-child { opacity: 1; } }
+
+/* Modals plein écran rendus dans la page : `.dash-glow` (isolation) les
+   enferme sous l'en-tête sticky. Tant qu'un overlay fixe est ouvert dans
+   <main>, on fait passer <main> au-dessus de l'en-tête. */
+main:has([style*="position: fixed"][style*="inset: 0"]),
+main:has(.fixed.inset-0) {
+  position: relative;
+  z-index: 60;
+}
