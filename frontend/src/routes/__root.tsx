@@ -30,11 +30,10 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
-  // Mode sombre limité à l'espace connecté : hors /dashboard (connexion,
-  // redirections…), on revient toujours au thème clair.
+  // Mode sombre : espace connecté + page de connexion ; ailleurs, thème clair.
   const pathname = useRouterState({ select: s => s.location.pathname });
   useEffect(() => {
-    if (pathname.startsWith("/dashboard")) applyTheme(readTheme());
+    if (pathname.startsWith("/dashboard") || pathname.startsWith("/auth")) applyTheme(readTheme());
     else {
       delete document.documentElement.dataset.theme;
       document.documentElement.style.colorScheme = "";

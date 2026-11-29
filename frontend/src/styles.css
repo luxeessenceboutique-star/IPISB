@@ -743,16 +743,27 @@
 .auth-medal img { width: 134px; height: auto; display: block; }
 .auth-halo { position: absolute; left: 50%; top: 50%; width: 190px; height: 190px; margin: -95px 0 0 -95px; border-radius: 50%; border: 1px solid oklch(82% 0.045 165 / .5); animation: auth-wave 3.6s ease-out infinite; }
 .auth-halo.h2 { animation-delay: 1.8s; }
-.auth-orbit { position: absolute; left: 50%; top: 50%; width: 0; height: 0; animation: orb-spin 100s linear infinite; }
+/* Un seul angle animé (--orb) pour l'orbite ET la contre-rotation des étiquettes :
+   impossible qu'ils se désynchronisent (avant : deux animations séparées). */
+@property --orb { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@keyframes orb-angle { to { --orb: 360deg; } }
+.auth-stage { animation: orb-angle 100s linear infinite; }
+.auth-orbit { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--orb)); }
 .auth-slot { position: absolute; left: 0; top: 0; width: 0; height: 0; }
-.auth-counter { position: absolute; left: 0; top: 0; width: 0; height: 0; animation: orb-spin 100s linear infinite reverse; }
-.auth-svc { position: absolute; left: 0; top: 0; transform: translate(-50%,-50%); display: flex; flex-direction: column; gap: 1px; padding: 8px 13px; border-radius: 12px; white-space: nowrap;
+.auth-counter { position: absolute; left: 0; top: 0; width: 0; height: 0; transform: rotate(calc(-1 * var(--orb))); }
+.auth-svc { position: absolute; left: 0; top: 0; transform: translate(-50%,-50%) scale(var(--ls, 1)); display: flex; flex-direction: column; gap: 1px; padding: 8px 13px; border-radius: 12px; white-space: nowrap;
   background: oklch(28% 0.04 175 / .82); backdrop-filter: blur(12px); border: 1px solid oklch(100% 0 0 / .1); box-shadow: 0 14px 34px oklch(8% 0.02 175 / .45); }
 .auth-svc b { font-size: 12.5px; font-weight: 800; color: var(--pal-paper); }
 .auth-svc em { font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--pal-soft); }
 .auth-spin { width: 16px; height: 16px; border-radius: 50%; border: 2.4px solid currentColor; border-top-color: transparent; animation: orb-spin .8s linear infinite; }
 @media (max-width: 1200px) { .auth-stage { transform: scale(.8); margin: -20px auto -40px; } }
-@media (prefers-reduced-motion: reduce) { .auth-arc, .auth-medal, .auth-halo, .auth-orbit, .auth-counter, .auth-glow-a, .auth-glow-b { animation: none !important; } }
+/* Page de connexion sans défilement : le médaillon rétrécit avec la hauteur d'écran */
+/* (les étiquettes sont contre-agrandies via --ls pour rester lisibles) */
+@media (min-width: 768px) and (max-height: 960px) { .auth-stage { transform: scale(.74); margin: -50px auto -62px; --ls: 1.18; } }
+@media (min-width: 768px) and (max-height: 840px) { .auth-stage { transform: scale(.6); margin: -84px auto -94px; --ls: 1.35; } }
+@media (min-width: 768px) and (max-height: 720px) { .auth-stage { transform: scale(.46); margin: -124px auto -134px; } .auth-orbit { display: none; } }
+@media (min-width: 768px) and (max-height: 600px) { .auth-stage { display: none; } }
+@media (prefers-reduced-motion: reduce) { .auth-arc, .auth-medal, .auth-halo, .auth-stage, .auth-glow-a, .auth-glow-b { animation: none !important; } }
 
 /* Aperçu — carte d'accueil animée + barre Copilote (maquette) */
 @keyframes hero-drift-a { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(70px,30px) scale(1.12); } }
@@ -846,3 +857,26 @@ html[data-theme="dark"] .sb-lang { background: oklch(100% 0 0 / .05); }
 .sb-prefs.is-col .sb-lang { flex-direction: column; flex: none; width: 100%; }
 .sb-theme { flex: none; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid var(--pal-line); background: transparent; color: var(--pal-text); cursor: pointer; transition: background .2s, color .2s, transform .3s; }
 .sb-theme:hover { background: var(--pal-pale); color: var(--pal-ink); transform: rotate(-15deg); }
+
+/* ── Bascule Mode clair / Mode sombre (en-tête) ── */
+.theme-switch { flex-shrink: 0; display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 3px; border-radius: 11px; border: 1px solid var(--pal-line); background: var(--pal-paper); }
+.theme-switch button { width: 30px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--pal-muted); cursor: pointer; transition: background .2s, color .2s; }
+.theme-switch button:hover { color: var(--pal-ink); }
+.theme-switch button.on { background: var(--pal-primary); color: oklch(99% 0 0); box-shadow: 0 1px 3px oklch(0% 0 0 / .18); }
+.theme-switch.is-compact { height: 30px; padding: 2px; border-radius: 9px; }
+.theme-switch.is-compact button { width: 26px; height: 24px; border-radius: 7px; }
+
+/* Page de connexion : le panneau gauche reste sombre dans les deux modes
+   (on y fige la palette claire, dont l'« encre » sert de fond). */
+.auth-side {
+  --pal-ink: oklch(22% 0.025 175); --pal-ink2: oklch(28% 0.04 175);
+  --pal-paper: oklch(99% 0.005 160); --pal-cream: oklch(97% 0.012 90);
+  --pal-mid: oklch(62% 0.085 170); --pal-soft: oklch(82% 0.045 165);
+  --pal-pale: oklch(94% 0.025 165); --pal-muted: oklch(48% 0.02 180);
+  --pal-primary: oklch(48% 0.085 175);
+  color-scheme: light;
+}
+
+/* Bouton replier / déplier la barre latérale (clair + sombre) */
+.sb-collapse { border: 1px solid light-dark(oklch(86% 0.045 160), var(--pal-line)); background: light-dark(oklch(100% 0 0 / .65), oklch(100% 0 0 / .06)); color: var(--pal-primary-deep); }
+.sb-collapse:hover { background: var(--pal-pale); }

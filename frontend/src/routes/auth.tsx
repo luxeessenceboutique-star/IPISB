@@ -7,6 +7,7 @@ import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { useBreakpoint } from "@/lib/useBreakpoint";
 import { toast } from "sonner";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
 
 const PAL = {
   ink:     "var(--pal-ink)",
@@ -34,7 +35,7 @@ function Field({ label, type = "text", placeholder, value, onChange, testId, tra
   label: string; type?: string; placeholder?: string; value: string; onChange?: (v: string) => void; testId?: string; trailing?: React.ReactNode;
 }) {
   return (
-    <div style={{ marginBottom: 16, position: "relative" }}>
+    <div style={{ marginBottom: "clamp(10px, 1.8vh, 16px)", position: "relative" }}>
       <label style={{ fontFamily: sans, fontSize: 11, fontWeight: 600, color: PAL.muted, letterSpacing: ".1em", textTransform: "uppercase" as const }}>{label}</label>
       <input
         type={type}
@@ -44,7 +45,7 @@ function Field({ label, type = "text", placeholder, value, onChange, testId, tra
         required
         className="u-input"
         data-testid={testId}
-        style={{ marginTop: 8, width: "100%", padding: trailing ? "12px 48px 12px 16px" : "12px 16px", background: PAL.paper, border: `1px solid ${PAL.line}`, borderRadius: 10, fontFamily: sans, fontSize: 14, color: PAL.ink, outline: "none", boxSizing: "border-box" as const }}
+        style={{ marginTop: 6, width: "100%", padding: trailing ? "clamp(9px, 1.3vh, 12px) 48px clamp(9px, 1.3vh, 12px) 16px" : "clamp(9px, 1.3vh, 12px) 16px", background: PAL.paper, border: `1px solid ${PAL.line}`, borderRadius: 10, fontFamily: sans, fontSize: 14, color: PAL.ink, outline: "none", boxSizing: "border-box" as const }}
       />
       {trailing ? <div style={{ position: "absolute", insetInlineEnd: 4, bottom: 2 }}>{trailing}</div> : null}
     </div>
@@ -127,13 +128,14 @@ function AuthPage() {
 
   return (
     <div dir="ltr" style={{
-      minHeight: "100vh", background: PAL.cream,
+      // Bureau : la page tient dans l'écran, sans défilement.
+      ...(isMobile ? { minHeight: "100vh" } : { height: "100vh", overflow: "hidden" }), background: PAL.cream,
       display: "grid",
       gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
     }}>
 
       {/* Left panel — hidden on mobile */}
-      <div style={{ background: PAL.ink, padding: "48px 52px", position: "relative", display: isMobile ? "none" : "flex", flexDirection: "column", justifyContent: "space-between", overflow: "hidden" }}>
+      <div className="auth-side" style={{ background: PAL.ink, padding: "clamp(20px, 4.5vh, 48px) 52px", position: "relative", display: isMobile ? "none" : "flex", flexDirection: "column", justifyContent: "space-between", overflow: "hidden" }}>
         {/* Lueurs douces + trame de points (décor) */}
         <div aria-hidden className="auth-dots" />
         <div aria-hidden className="auth-glow-a" />
@@ -160,14 +162,14 @@ function AuthPage() {
 
         {/* Middle: eyebrow + heading + body + service register */}
         <div style={{ position: "relative", zIndex: 1 }}>
-          <div style={{ fontFamily: mono, fontSize: 11, color: PAL.mid, letterSpacing: ".14em", textTransform: "uppercase" as const, fontWeight: 600, marginBottom: 16 }}>
+          <div style={{ fontFamily: mono, fontSize: 11, color: PAL.mid, letterSpacing: ".14em", textTransform: "uppercase" as const, fontWeight: 600, marginBottom: "clamp(8px, 1.6vh, 16px)" }}>
             {t("auth.side_eyebrow")}
           </div>
-          <h2 className="page-title" style={{ fontFamily: serif, fontSize: 40, fontWeight: 800, color: PAL.paper, lineHeight: 1.08, letterSpacing: "-.03em", maxWidth: 460 }}>
+          <h2 className="page-title" style={{ fontFamily: serif, fontSize: "clamp(28px, 4.2vh, 40px)", fontWeight: 800, color: PAL.paper, lineHeight: 1.08, letterSpacing: "-.03em", maxWidth: 460 }}>
             {t("auth.side_h2a")}{" "}
             <span style={{ color: PAL.soft }}>{t("auth.side_h2b")}</span>
           </h2>
-          <p style={{ fontFamily: sans, fontSize: 13.5, color: "oklch(78% .03 180)", marginTop: 16, maxWidth: 420, lineHeight: 1.6 }}>
+          <p style={{ fontFamily: sans, fontSize: 13.5, color: "oklch(78% .03 180)", marginTop: "clamp(8px, 1.6vh, 16px)", maxWidth: 420, lineHeight: 1.6 }}>
             {t("auth.platform_sub")}
           </p>
 
@@ -183,7 +185,9 @@ function AuthPage() {
               {(SERVICES[lang] ?? SERVICES.fr).map((sv, i, all) => {
                 const a = (360 / all.length) * i;
                 return (
-                  <span key={sv.label} className="auth-slot" style={{ transform: `rotate(${a}deg) translateY(-210px) rotate(${-a}deg)` }}>
+                  <span key={i} className="auth-slot" style={{ transform: `rotate(${a}deg) translateY(-210px) rotate(${-a}deg)` }}>
+                    {/* Contre-rotation pilotée par le même angle (--orb) que l'orbite :
+                        les étiquettes restent toujours droites. */}
                     <span className="auth-counter">
                       <span className="auth-svc"><b>{sv.label}</b><em>{sv.tag}</em></span>
                     </span>
@@ -206,9 +210,11 @@ function AuthPage() {
       </div>
 
       {/* Right panel */}
-      <div style={{ padding: isMobile ? "40px 24px" : "60px 56px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+      <div style={{ padding: isMobile ? "40px 24px" : "clamp(14px, 3vh, 60px) 56px", display: "flex", flexDirection: "column", justifyContent: "center", minHeight: 0, overflowY: "auto" }}>
         {/* Top-right lang switcher (visible on mobile / when dark panel is hidden) */}
-        <div style={{ display: "flex", gap: 6, justifyContent: "flex-end", marginBottom: 24 }}>
+        <div style={{ display: "flex", gap: 6, justifyContent: "flex-end", alignItems: "center", marginBottom: "clamp(8px, 2vh, 24px)" }}>
+          <ThemeSwitch compact />
+          <span aria-hidden style={{ width: 1, height: 20, background: PAL.line, margin: "0 4px" }} />
           {(["fr", "en", "ar"] as const).map(l => (
             <button key={l} type="button" onClick={() => setLang(l)} style={{
               fontFamily: sans, fontSize: 12, fontWeight: 700,
@@ -222,15 +228,15 @@ function AuthPage() {
             </button>
           ))}
         </div>
-        <div className="anim-rise dash-card" style={{ maxWidth: 460, margin: "0 auto", width: "100%", padding: isMobile ? "28px 22px" : "36px 34px", boxShadow: "var(--shadow-pop)" }}>
+        <div className="anim-rise dash-card" style={{ maxWidth: 460, margin: "0 auto", width: "100%", padding: isMobile ? "28px 22px" : "clamp(18px, 3.4vh, 36px) 34px", boxShadow: "var(--shadow-pop)" }}>
 
           <div style={{ fontFamily: mono, fontSize: 11, color: PAL.primary, letterSpacing: ".14em", textTransform: "uppercase" as const, fontWeight: 600 }}>
             {t("auth.eyebrow")}
           </div>
-          <span style={{ width: 56, height: 56, borderRadius: 16, display: "grid", placeItems: "center", background: PAL.pale, boxShadow: `inset 0 0 0 1px ${PAL.line}`, marginTop: 18 }}>
-            <img src={emblem} alt="" style={{ width: 40, height: "auto" }} />
+          <span style={{ width: "clamp(40px, 5.6vh, 56px)", height: "clamp(40px, 5.6vh, 56px)", borderRadius: 14, display: "grid", placeItems: "center", background: PAL.pale, boxShadow: `inset 0 0 0 1px ${PAL.line}`, marginTop: "clamp(8px, 1.8vh, 18px)" }}>
+            <img src={emblem} alt="" style={{ width: "70%", height: "auto" }} />
           </span>
-          <h1 className="page-title" style={{ fontFamily: serif, fontSize: 40, fontWeight: 800, color: PAL.ink, margin: "16px 0 28px", letterSpacing: "-.03em", lineHeight: 1.08 }}>
+          <h1 className="page-title" style={{ fontFamily: serif, fontSize: "clamp(26px, 4.2vh, 40px)", fontWeight: 800, color: PAL.ink, margin: "clamp(8px, 1.6vh, 16px) 0 clamp(12px, 2.6vh, 28px)", letterSpacing: "-.03em", lineHeight: 1.08 }}>
             {t("auth.login_ta")}{" "}
             <span style={{ color: PAL.primary }}>
               {t("auth.login_tb")}
@@ -252,25 +258,25 @@ function AuthPage() {
             </div>
 
             <button type="submit" disabled={busy} data-testid="auth-submit" className="btn-c btn-c-green" style={{
-              fontSize: 14.5, padding: "15px 0", borderRadius: 10, cursor: busy ? "wait" : "pointer",
-              width: "100%", marginTop: 24, opacity: busy ? 0.85 : 1,
+              fontSize: 14.5, padding: "clamp(11px, 1.6vh, 15px) 0", borderRadius: 10, cursor: busy ? "wait" : "pointer",
+              width: "100%", marginTop: "clamp(12px, 2.2vh, 24px)", opacity: busy ? 0.85 : 1,
             }}>
               {busy ? <span className="auth-spin" aria-hidden /> : null}
               {t("auth.btn_login")}
             </button>
           </form>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 16, margin: "28px 0", fontFamily: sans, fontSize: 11, color: PAL.muted, textTransform: "uppercase" as const, letterSpacing: ".14em" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16, margin: "clamp(12px, 2.4vh, 28px) 0", fontFamily: sans, fontSize: 11, color: PAL.muted, textTransform: "uppercase" as const, letterSpacing: ".14em" }}>
             <div style={{ flex: 1, height: 1, background: PAL.line }}></div>
             {t("auth.or")}
             <div style={{ flex: 1, height: 1, background: PAL.line }}></div>
           </div>
 
-          <button className="u-ghost" style={{ background: "transparent", color: PAL.ink, border: `1px solid ${PAL.line}`, fontFamily: sans, fontSize: 14, fontWeight: 600, padding: "13px 0", borderRadius: 10, cursor: "pointer", width: "100%" }}>
+          <button className="u-ghost" style={{ background: "transparent", color: PAL.ink, border: `1px solid ${PAL.line}`, fontFamily: sans, fontSize: 14, fontWeight: 600, padding: "clamp(10px, 1.4vh, 13px) 0", borderRadius: 10, cursor: "pointer", width: "100%" }}>
             {t("auth.sso")}
           </button>
 
-          <p style={{ fontFamily: mono, fontSize: 10.5, color: PAL.muted, letterSpacing: ".06em", textTransform: "uppercase" as const, textAlign: "center" as const, marginTop: 28 }}>
+          <p style={{ fontFamily: mono, fontSize: 10.5, color: PAL.muted, letterSpacing: ".06em", textTransform: "uppercase" as const, textAlign: "center" as const, marginTop: "clamp(10px, 2.2vh, 28px)" }}>
             {t("auth.footer_note")}
           </p>
 

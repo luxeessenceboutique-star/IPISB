@@ -19,21 +19,17 @@ export function applyTheme(t: Theme) {
 export function useTheme() {
   const [theme, setThemeState] = useState<Theme>(() => (typeof window === "undefined" ? "light" : readTheme()));
   useEffect(() => { applyTheme(theme); }, [theme]);
+  // Plusieurs boutons (en-tête, barre latérale) : ils restent synchronisés.
+  useEffect(() => {
+    const on = (e: Event) => setThemeState((e as CustomEvent<Theme>).detail);
+    window.addEventListener("ipisb:theme", on);
+    return () => window.removeEventListener("ipisb:theme", on);
+  }, []);
   function setTheme(t: Theme) {
     setThemeState(t);
     try { localStorage.setItem(KEY, t); } catch { /* stockage indisponible */ }
+    window.dispatchEvent(new CustomEvent<Theme>("ipisb:theme", { detail: t }));
   }
   return { theme, setTheme, toggle: () => setTheme(theme === "dark" ? "light" : "dark") };
 }
 
-/** Le mode sombre ne concerne que l'espace connecté (/dashboard) : la page de
- *  connexion garde son design clair. */
-export function useDashboardTheme() {
-  useEffect(() => {
-    applyTheme(readTheme());
-    return () => {
-      delete document.documentElement.dataset.theme;
-      document.documentElement.style.colorScheme = "";
-    };
-  }, []);
-}

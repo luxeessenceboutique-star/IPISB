@@ -18,7 +18,6 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useBreakpoint } from "@/lib/useBreakpoint";
-import { useDashboardTheme } from "@/lib/theme";
 
 const PAL = {
   ink:     "var(--pal-ink)",
@@ -54,7 +53,6 @@ function DashboardLayout() {
   // second Copilote à l'intérieur.
   const embedded = typeof window !== "undefined" && window.self !== window.top;
   const { user, roles, signOut } = useAuth();
-  useDashboardTheme();
   const { t, lang } = useI18n();
   const { isTablet } = useBreakpoint();
   const navigate = useNavigate();

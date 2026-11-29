@@ -174,15 +174,16 @@ export function DashboardSidebar({
       {/* halo vert flottant — purement décoratif, très lent */}
       <div aria-hidden className="sb-halo" />
 
-      <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 10, padding: "2px 4px" }}>
+      {/* Replié : logo et bouton d'ouverture empilés, sinon le bouton déborde du rail */}
+      <div style={{ position: "relative", display: "flex", flexDirection: collapsed ? "column" : "row", alignItems: "center", gap: 10, padding: "2px 4px" }}>
         <Link to="/dashboard" style={{ textDecoration: "none", display: "flex", flexShrink: 0 }}>
           <Wordmark size={34} showText={!collapsed} />
         </Link>
         {onToggleCollapse && !onClose && (
           <button onClick={onToggleCollapse} title={collapsed ? t("dash.expand") : t("dash.collapse")}
+            aria-label={collapsed ? t("dash.expand") : t("dash.collapse")} className="sb-collapse"
             style={{
               marginInlineStart: collapsed ? 0 : "auto", flexShrink: 0, width: 28, height: 28, borderRadius: 10,
-              border: "1px solid oklch(86% 0.045 160)", background: "oklch(100% 0 0 / .65)", color: "var(--pal-primary-deep)",
               cursor: "pointer", display: "grid", placeItems: "center",
               transition: "transform .5s cubic-bezier(.2,.8,.2,1)", transform: collapsed ? "rotate(180deg)" : "none",
             }}>

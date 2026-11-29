@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { ChevronLeft, Search, Bell } from "lucide-react";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { Breadcrumbs } from "@/components/dashboard/Breadcrumbs";
 import { CommandPalette } from "@/components/dashboard/CommandPalette";
 import { useI18n } from "@/lib/i18n";
@@ -66,6 +67,8 @@ export function DashboardHeader({ unread }: { unread: number }) {
           <span style={{ fontSize: 10.5, fontWeight: 800, padding: "2px 6px", borderRadius: 6, background: PAL.pale, color: PAL.primaryDeep }}>⌘ K</span>
         </button>
 
+        <ThemeSwitch />
+
         <button
           type="button"
           onClick={() => window.dispatchEvent(new Event("ipisb:open-copilot"))}
@@ -109,3 +112,4 @@ export function DashboardHeader({ unread }: { unread: number }) {
     </>
   );
 }
+
