@@ -5,7 +5,7 @@ from deps import get_current_user, get_db, CurrentUser, ACCOUNTING_CHANNELS, ACC
 from models import RoleAction, CreateUserRequest
 from datetime import datetime, timezone
 
-VALID_ROLES = {"admin", "professor", "rh", "assistant_rh", "comptabilite", "cashier", "accountant", "student"}
+VALID_ROLES = {"admin", "professor", "rh", "assistant_rh", "comptabilite", "cashier", "accountant", "student", "validateur"}
 STAFF_ROLES = VALID_ROLES - {"student"}
 
 router = APIRouter(prefix="/users", tags=["users"])

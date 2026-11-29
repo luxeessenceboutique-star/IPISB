@@ -17,6 +17,17 @@ QUALITY_STATUSES = {"conforme", "non_conforme_partiel", "non_conforme_total", "r
 ANOMALY_STATUSES = {"non_conforme_partiel", "non_conforme_total", "retourne"}
 
 
+def _require_read(user: CurrentUser) -> None:
+    """Lecture : plein accès Comptabilité ou validateur (pour pouvoir trancher)."""
+    if not user.can_view_accounting_all():
+        raise HTTPException(403, "Admin only")
+
+
+def _require_validate(user: CurrentUser) -> None:
+    if not user.can_validate_accounting():
+        raise HTTPException(403, "Validation réservée à l'administration / au validateur.")
+
+
 def _require_admin(user: CurrentUser) -> None:
     if not user.can_access_accounting_full():
         raise HTTPException(403, "Admin only")
@@ -75,7 +86,7 @@ def list_receptions(
     page: int = 1,
     page_size: int = 25,
 ):
-    _require_admin(user)
+    _require_read(user)
     page = max(1, page)
     page_size = max(1, min(100, page_size))
 
@@ -184,7 +195,7 @@ def validate_reception(
     l'article en stock, Rejeter n'en crée aucun. Motif obligatoire dans les
     deux cas — conservé (validated_by/at/comment) comme historique de la
     décision, visible sur la commande."""
-    _require_admin(user)
+    _require_validate(user)
     if body.decision not in ("accept", "reject"):
         raise HTTPException(400, "decision must be 'accept' or 'reject'")
     if not body.comment.strip():

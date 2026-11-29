@@ -30,6 +30,8 @@ def accounting_channel_for_roles(roles: Iterable[str]) -> Optional[str]:
     role_set = set(roles)
     if "admin" in role_set:
         return "v2"
+    if "validateur" in role_set:
+        return "val"
     if "comptabilite" in role_set:
         return "v1"
     if role_set & {"professor", "assistant_rh", "accountant"}:
@@ -40,10 +42,11 @@ def accounting_channel_for_roles(roles: Iterable[str]) -> Optional[str]:
 # Sens inverse — quels rôles un canal donné regroupe. V0 en couvre 3 d'un
 # coup (Formateurs/Assistantes/Comptable) ; V1/V2 n'en couvrent qu'un.
 # Même mapping que le frontend (dashboard.users.tsx::CHANNEL_ROLES).
-ACCOUNTING_CHANNELS = ("v0", "v1", "v2")
+ACCOUNTING_CHANNELS = ("v0", "v1", "val", "v2")
 ACCOUNTING_CHANNEL_ROLES: dict[str, list[str]] = {
     "v0": ["professor", "assistant_rh", "accountant"],
     "v1": ["comptabilite"],
+    "val": ["validateur"],
     "v2": ["admin"],
 }
 
@@ -143,12 +146,27 @@ class CurrentUser:
     def is_comptabilite(self) -> bool:
         return "comptabilite" in self.roles
 
+    def is_validateur(self) -> bool:
+        """Validateur Comptabilité : tranche tout ce que V0/V1 soumettent
+        (comme l'admin), SANS les pouvoirs d'administration (pas de gestion
+        des utilisateurs, de paramétrage, d'annulation ni de suppression)."""
+        return "validateur" in self.roles
+
+    def can_validate_accounting(self) -> bool:
+        """Peut prendre une décision de validation en Comptabilité."""
+        return self.can_access_accounting_full() or self.is_validateur()
+
+    def can_view_accounting_all(self) -> bool:
+        """Voit toutes les pièces Comptabilité (pour pouvoir les valider),
+        y compris celles des autres — en lecture seule pour le validateur."""
+        return self.can_access_accounting_full() or self.is_validateur()
+
     def can_create(self) -> bool:
         return self.is_admin() or self.is_prof()
 
     def can_read_accounting(self) -> bool:
         """Admin/comptabilité (plein accès), comptable (lecture seule), caissier (saisie→validation)."""
-        return self.is_admin() or self.is_comptabilite() or self.is_accountant() or self.is_cashier()
+        return self.is_admin() or self.is_comptabilite() or self.is_accountant() or self.is_cashier() or self.is_validateur()
 
     def accounting_channel(self) -> Optional[str]:
         """Canal de permission Comptabilité (V0/V1/V2, questionnaire des
@@ -167,7 +185,7 @@ class CurrentUser:
         """Plein accès Comptabilité (équivalent admin) — hors RH/Cours."""
         return self.is_admin() or self.is_comptabilite()
 
-    ADMIN_ASSIGNABLE_ROLES = ["professor", "rh", "assistant_rh", "comptabilite"]
+    ADMIN_ASSIGNABLE_ROLES = ["professor", "rh", "assistant_rh", "comptabilite", "validateur"]
 
     def assignable_roles(self) -> list[str]:
         """Rôles que cet utilisateur peut attribuer en créant un nouveau compte."""
@@ -199,6 +217,12 @@ class CurrentUser:
         channel = channel_for(entity, amount)
         is_v1 = self.has_v1_role(entity)
         is_v2 = self.is_admin()
+
+        # Validateur Comptabilité : décide (validate_v1 / validate_v2) sur
+        # toute entité Comptabilité, quel que soit le canal ou le montant —
+        # mais rien d'autre (ni créer, ni modifier, ni annuler, ni supprimer).
+        if self.is_validateur() and entity.startswith("accounting.") and action in ("validate_v1", "validate_v2", "view", "export"):
+            return True
 
         if channel == Channel.SELF_VALIDATED:
             # V1 s'auto-valide entièrement ; V2 garde un accès de supervision

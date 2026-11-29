@@ -50,7 +50,8 @@ def _op_label(op: dict) -> str:
 
 def _admin_ids(db: Client) -> list[str]:
     """Tous les comptes admin (destinataires des notifications d'approbation)."""
-    rows = db.from_("user_roles").select("user_id").eq("role", "admin").execute().data or []
+    # Admins + validateurs Comptabilité : tous ceux qui peuvent trancher.
+    rows = db.from_("user_roles").select("user_id").in_("role", ["admin", "validateur"]).execute().data or []
     return list({r["user_id"] for r in rows if r.get("user_id")})
 
 
@@ -96,8 +97,8 @@ def list_pending(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
-    """File d'attente des saisies caissier à valider (admin uniquement)."""
-    if not user.can_access_accounting_full():
+    """File d'attente des saisies caissier à valider (admin / validateur)."""
+    if not user.can_validate_accounting():
         raise HTTPException(403, "Admin only")
     ops = (
         db.from_("pending_operations").select("*")
@@ -134,7 +135,7 @@ def approvals_inbox(
     suppressions de versement), avances de caisse, avances de frais de mission
     et demandes d'achat en attente de décision.
     """
-    if not user.can_access_accounting_full():
+    if not user.can_validate_accounting():
         raise HTTPException(403, "Admin only")
 
     items: list[dict] = []
@@ -272,7 +273,7 @@ async def approve_operation(
     db: Annotated[Client, Depends(get_db)],
 ):
     """Valide une saisie caissier : exécute l'insertion réelle puis notifie le caissier."""
-    if not user.can_access_accounting_full():
+    if not user.can_validate_accounting():
         raise HTTPException(403, "Admin only")
     op = _load_pending(db, op_id)
     payload = op.get("payload") or {}
@@ -476,7 +477,7 @@ def reject_operation(
     db: Annotated[Client, Depends(get_db)],
 ):
     """Rejette une saisie caissier avec un motif obligatoire ; notifie le caissier."""
-    if not user.can_access_accounting_full():
+    if not user.can_validate_accounting():
         raise HTTPException(403, "Admin only")
     comment = (body.comment or "").strip()
     if not comment:

@@ -97,11 +97,13 @@ async function authHeaders(): Promise<Record<string, string>> {
 function DetailPanel({ purchase, onClose, onChanged }: { purchase: Purchase; onClose: () => void; onChanged: () => void }) {
   const { roles } = useAuth();
   const isAdmin = roles.includes("admin");
+  // Validateur seul : consulte et tranche les réceptions, ne modifie rien.
+  const canWrite = !(roles.includes("validateur") && !isAdmin && !roles.includes("comptabilite"));
   // Une fois la commande validée (comptable ou responsable), la modifier ou
   // la supprimer redevient une action V2 — miroir de update_purchase/
   // delete_purchase (accounting_purchases.py).
   const isValidated = !!(purchase.valide_comptable_at || purchase.valide_responsable_at);
-  const canEditPurchase = isAdmin || !isValidated;
+  const canEditPurchase = canWrite && (isAdmin || !isValidated);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploadKind, setUploadKind] = useState("quotation");
@@ -379,7 +381,7 @@ function DetailPanel({ purchase, onClose, onChanged }: { purchase: Purchase; onC
             <span className={`chip-c ${DELIVERY_TONE[deliveryStatus]}`}>{DELIVERY_LABEL[deliveryStatus]}</span>
           )}
         </div>
-        {purchase.valide_comptable_at && !showAddReception && (orderedQty <= 0 || remainingQty > 0) && (
+        {canWrite && purchase.valide_comptable_at && !showAddReception && (orderedQty <= 0 || remainingQty > 0) && (
           <button
             onClick={() => {
               setRecForm(rf => ({ ...rf, received_quantity: String(remainingQty || purchase.quantity) }));
@@ -479,12 +481,12 @@ function DetailPanel({ purchase, onClose, onChanged }: { purchase: Purchase; onC
                         </span>
                       ) : (
                         <>
-                          <button onClick={() => startEditReception(r)} style={{ background: "none", border: 0, cursor: "pointer", color: PAL.muted, padding: 0 }} title="Modifier">
+                          {canWrite && (<><button onClick={() => startEditReception(r)} style={{ background: "none", border: 0, cursor: "pointer", color: PAL.muted, padding: 0 }} title="Modifier">
                             <Pencil size={12} />
                           </button>
                           <button onClick={() => handleDeleteReception(r)} style={{ background: "none", border: 0, cursor: "pointer", color: "var(--pal-danger)", padding: 0 }} title="Supprimer">
                             <Trash2 size={12} />
-                          </button>
+                          </button></>)}
                         </>
                       )}
                     </div>
@@ -545,7 +547,7 @@ function DetailPanel({ purchase, onClose, onChanged }: { purchase: Purchase; onC
         <select value={uploadKind} onChange={e => setUploadKind(e.target.value)} className="u-input" style={{ padding: "8px 10px", border: `1px solid ${PAL.line}`, borderRadius: 8, fontFamily: sans, fontSize: 12.5, background: PAL.paper }}>
           {ATTACHMENT_KINDS.map(k => <option key={k.value} value={k.value}>{k.label}</option>)}
         </select>
-        <label className="btn-c btn-c-sm btn-c-ghost" style={{ cursor: uploading ? "not-allowed" : "pointer", opacity: uploading ? 0.6 : 1 }}>
+        {canWrite && (<label className="btn-c btn-c-sm btn-c-ghost" style={{ cursor: uploading ? "not-allowed" : "pointer", opacity: uploading ? 0.6 : 1 }}>
           <Upload size={13} strokeWidth={1.7} />
           {uploading ? "Envoi…" : "Ajouter (PDF/JPG/PNG, 20 Mo max)"}
           <input
@@ -555,7 +557,7 @@ function DetailPanel({ purchase, onClose, onChanged }: { purchase: Purchase; onC
             disabled={uploading}
             onChange={e => { const f = e.target.files?.[0]; if (f) uploadFile(f); e.target.value = ""; }}
           />
-        </label>
+        </label>)}
       </div>
 
       {loading ? (
@@ -574,9 +576,9 @@ function DetailPanel({ purchase, onClose, onChanged }: { purchase: Purchase; onC
               <button onClick={() => download(a)} style={{ background: "none", border: 0, cursor: "pointer", color: "var(--pal-primary)" }} title="Télécharger">
                 <Download size={14} strokeWidth={1.7} />
               </button>
-              <button onClick={() => removeAttachment(a)} style={{ background: "none", border: 0, cursor: "pointer", color: "var(--pal-danger)" }} title="Supprimer">
+              {canWrite && (<button onClick={() => removeAttachment(a)} style={{ background: "none", border: 0, cursor: "pointer", color: "var(--pal-danger)" }} title="Supprimer">
                 <Trash2 size={13} strokeWidth={1.7} />
-              </button>
+              </button>)}
             </div>
           ))}
         </div>

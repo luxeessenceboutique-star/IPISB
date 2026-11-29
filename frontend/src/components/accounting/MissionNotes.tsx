@@ -396,6 +396,7 @@ export function AccountingMissionNotes() {
   const { roles } = useAuth();
   const isAdmin = roles.includes("admin");
   const isComptabilite = roles.includes("comptabilite");
+  const isValidateur = roles.includes("validateur");
   const isCashier = roles.includes("cashier");
   const canWrite = isAdmin || isComptabilite || isCashier;
 
@@ -506,7 +507,7 @@ export function AccountingMissionNotes() {
                     </td>
                     <td style={{ ...cell, textAlign: "right" }}>
                       <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                        {(isAdmin || isComptabilite) && n.status === "pending" && (
+                        {(isAdmin || isComptabilite || isValidateur) && n.status === "pending" && (
                           <>
                             <button onClick={() => approve(n)} style={{ background: "none", border: 0, cursor: "pointer", color: "var(--pal-success, green)" }} title="Approuver (N+1)">
                               <Check size={16} strokeWidth={2} />

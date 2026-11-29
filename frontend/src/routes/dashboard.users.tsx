@@ -42,14 +42,16 @@ type Row = {
 // V0 ajoute d'un coup les 3 rôles qu'il regroupe (ceux qui manquent), V1
 // ajoute comptabilite, V2 ajoute admin. V2 prime sur V1, qui prime sur V0
 // pour l'affichage du badge (channelFor) — un compte peut cumuler les 3.
-type Channel = "v0" | "v1" | "v2";
+type Channel = "v0" | "v1" | "val" | "v2";
 const CHANNEL_ROLES: Record<Channel, AppRole[]> = {
   v0: ["professor", "assistant_rh", "accountant"],
   v1: ["comptabilite"],
+  val: ["validateur"],
   v2: ["admin"],
 };
 function channelFor(roles: AppRole[]): Channel | null {
   if (roles.includes("admin")) return "v2";
+  if (roles.includes("validateur")) return "val";
   if (roles.includes("comptabilite")) return "v1";
   if (roles.includes("professor") || roles.includes("assistant_rh") || roles.includes("accountant")) return "v0";
   return null;
@@ -57,6 +59,7 @@ function channelFor(roles: AppRole[]): Channel | null {
 const CHANNEL_STYLE: Record<Channel, string> = {
   v2: "bg-gradient-brand text-white",
   v1: "bg-primary/15 text-primary",
+  val: "bg-amber-100 text-amber-800",
   v0: "bg-muted text-foreground/70",
 };
 
@@ -84,7 +87,7 @@ type ModalProps = {
 
 const ROLE_CREATE_LABELS: Partial<Record<AppRole, string>> = {
   professor: "Professeur", student: "Étudiant",
-  rh: "RH", assistant_rh: "Assistant RH", comptabilite: "Comptabilité",
+  rh: "RH", assistant_rh: "Assistant RH", comptabilite: "Comptabilité", validateur: "Validateur",
 };
 
 function CreateAccountModal({ isAdmin, creatableRoles, onClose, onCreated }: ModalProps) {
@@ -177,7 +180,7 @@ function CreateAccountModal({ isAdmin, creatableRoles, onClose, onCreated }: Mod
                   color: PAL.ink, outline: "none", boxSizing: "border-box" as const,
                 }}
               >
-                {(["v2", "v1", "v0"] as Channel[]).map(c => <option key={c} value={c}>{t(`users.channel.${c}.label`)}</option>)}
+                {(["v2", "val", "v1", "v0"] as Channel[]).map(c => <option key={c} value={c}>{t(`users.channel.${c}.label`)}</option>)}
               </select>
               <p style={{ margin: "8px 0 0", fontSize: 12, color: PAL.muted, lineHeight: 1.5 }}>{t(`users.channel.${channel}.desc`)}</p>
             </div>
@@ -346,6 +349,8 @@ function UsersPage() {
   const roleColor = (r: AppRole) =>
     r === "admin"
       ? "bg-gradient-brand text-white"
+      : r === "validateur"
+      ? "bg-amber-100 text-amber-800"
       : r === "professor"
       ? "bg-primary/15 text-primary"
       : "bg-muted text-foreground/70";
@@ -436,7 +441,7 @@ function UsersPage() {
                   <span className="mono-eyebrow">{L("Canal de permission Comptabilité", "قناة صلاحيات المحاسبة", "Accounting permission channel")}</span>
                 </div>
                 <div className="usr-chans-grid">
-                  {(["v2", "v1", "v0"] as Channel[]).map(ch => (
+                  {(["v2", "val", "v1", "v0"] as Channel[]).map(ch => (
                     <div key={ch} className={`usr-chan usr-chan-${ch}`}>
                       <div className="usr-chan-top">
                         <Badge className={`${CHANNEL_STYLE[ch]} border-dashed font-mono text-[10px] shrink-0`} variant="outline">
@@ -477,7 +482,7 @@ function UsersPage() {
               </TableHeader>
               <TableBody>
                 {filtered.map(r => {
-                  const availableChannels = (["v2", "v1", "v0"] as Channel[]).filter(ch =>
+                  const availableChannels = (["v2", "val", "v1", "v0"] as Channel[]).filter(ch =>
                     CHANNEL_ROLES[ch].some(role => !r.roles.includes(role))
                   );
                   return (

@@ -37,7 +37,7 @@ export const Route = createFileRoute("/dashboard/accounting")({
       .from("user_roles")
       .select("role")
       .eq("user_id", sess.session.user.id)
-      .in("role", ["admin", "comptabilite", "accountant", "cashier"]);
+      .in("role", ["admin", "comptabilite", "accountant", "cashier", "validateur"]);
     if (!data?.length) throw redirect({ to: "/dashboard" });
   },
   component: AccountingPage,
@@ -79,7 +79,9 @@ const TABS: { key: Tab; label: string; icon: typeof LayoutGrid }[] = [
 //  - caissier   : saisie de scolarité + suivi de ses saisies
 // Le journal des comptes (trésorerie : virements, OV, chèques) relève de
 // l'administration et de la comptabilité — le caissier tient la caisse espèces.
-const TABS_BY_ROLE: Record<"admin" | "comptabilite" | "accountant" | "cashier", Tab[]> = {
+const TABS_BY_ROLE: Record<"admin" | "comptabilite" | "validateur" | "accountant" | "cashier", Tab[]> = {
+  // Validateur : uniquement ce qu'il a à trancher (lecture + décisions).
+  validateur: ["validations", "purchase_requests", "purchases", "cash_notes", "mission_notes"],
   admin: ["validations", "overview", "tuition", "revenues", "invoices", "purchase_requests", "purchases", "payments", "inventory", "locaux", "budgets", "suppliers", "categories", "cash_journal", "bank_journal", "cheques", "cash_notes", "mission_notes", "journal"],
   comptabilite: ["validations", "overview", "tuition", "revenues", "invoices", "purchase_requests", "purchases", "payments", "inventory", "locaux", "budgets", "suppliers", "categories", "cash_journal", "bank_journal", "cheques", "cash_notes", "mission_notes", "journal"],
   accountant: ["overview", "tuition", "purchase_requests", "cash_journal", "bank_journal", "cheques", "cash_notes", "mission_notes", "journal"],
@@ -93,10 +95,11 @@ function AccountingPage() {
   // Aperçu admin : voir la page exactement comme la voit le comptable externe
   // (onglets limités, lecture seule) sans se déconnecter de son propre compte.
   const [previewAccountant, setPreviewAccountant] = useState(false);
-  const role: "admin" | "comptabilite" | "accountant" | "cashier" =
+  const role: "admin" | "comptabilite" | "validateur" | "accountant" | "cashier" =
     previewAccountant ? "accountant"
       : isAdmin ? "admin"
       : roles.includes("comptabilite") ? "comptabilite"
+      : roles.includes("validateur") ? "validateur"
       : roles.includes("accountant") ? "accountant"
       : "cashier";
   const readOnly = role === "accountant";
@@ -118,6 +121,8 @@ function AccountingPage() {
 
   const sub = role === "admin" || role === "comptabilite"
     ? "Demandes d'achat, livraisons, fournisseurs et suivi budgétaire — centralisés."
+    : role === "validateur"
+      ? "Validation des demandes d'achat, commandes, réceptions, avances et saisies soumises par l'équipe."
     : role === "accountant"
       ? "Consultation des données et calculs — lecture seule."
       : "Saisie des paiements de scolarité (soumis à validation) et suivi de vos saisies.";

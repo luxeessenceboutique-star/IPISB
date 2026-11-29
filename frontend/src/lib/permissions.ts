@@ -127,6 +127,12 @@ export function canAct(roles: string[], entity: string, action: Action, amount?:
   if (!cfg) throw new Error(`Entité inconnue dans le registre de permissions : ${entity}`);
   const isV1 = cfg.v1Roles.some((r) => roles.includes(r));
   const isV2 = roles.includes("admin");
+  // Validateur Comptabilité : décide sur toute entité Comptabilité, quel
+  // que soit le canal ou le montant — rien d'autre (miroir de deps.can_act).
+  if (roles.includes("validateur") && entity.startsWith("accounting.")
+      && (action === "validate_v1" || action === "validate_v2" || action === "view" || action === "export")) {
+    return true;
+  }
 
   switch (channelFor(entity, amount)) {
     case 1:

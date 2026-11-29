@@ -36,7 +36,8 @@ def _require_read(user: CurrentUser) -> None:
 
 
 def _admin_ids(db: Client) -> list[str]:
-    rows = db.from_("user_roles").select("user_id").eq("role", "admin").execute().data or []
+    # Admins + validateurs Comptabilité : tous ceux qui peuvent trancher.
+    rows = db.from_("user_roles").select("user_id").in_("role", ["admin", "validateur"]).execute().data or []
     return list({r["user_id"] for r in rows if r.get("user_id")})
 
 

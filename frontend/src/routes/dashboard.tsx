@@ -151,14 +151,16 @@ function DashboardLayout() {
   const isCashier = roles.includes("cashier");
   const isAccountant = roles.includes("accountant");
   const isComptabilite = roles.includes("comptabilite");
+  const isValidateur = roles.includes("validateur");
   const isRh = roles.includes("rh");
   const isAssistantRh = roles.includes("assistant_rh");
-  const hasFinanceRole = isCashier || isAccountant || isComptabilite;
+  const hasFinanceRole = isCashier || isAccountant || isComptabilite || isValidateur;
   const hasHrRole = isRh || isAssistantRh;
   const roleLabel = isAdmin ? t("dash.role.admin")
     : isProf ? t("dash.role.professor")
     : isRh ? t("dash.role.rh")
     : isAssistantRh ? t("dash.role.assistant_rh")
+    : isValidateur ? t("dash.role.validateur")
     : isComptabilite ? t("dash.role.comptabilite")
     : isCashier ? t("dash.role.cashier")
     : isAccountant ? t("dash.role.accountant")

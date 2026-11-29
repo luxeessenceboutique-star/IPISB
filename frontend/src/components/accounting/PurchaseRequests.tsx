@@ -181,6 +181,85 @@ function ServiceSelect({ value, onChange }: { value: string; onChange: (v: strin
   );
 }
 
+// ── Imputation + Code analytique (L93) — choisir l'imputation remplit le
+// code analytique ; l'admin peut ajouter une imputation depuis le formulaire.
+type PurchaseImputation = { id: string; label: string; code: string };
+const ADD_IMPUTATION = "__add_imputation__";
+
+function ImputationFields({ imputation, code, onChange }: {
+  imputation: string; code: string; onChange: (imputation: string, code: string) => void;
+}) {
+  const { roles } = useAuth();
+  const isAdmin = roles.includes("admin");
+  const [list, setList] = useState<PurchaseImputation[]>([]);
+  const [adding, setAdding] = useState(false);
+  const [newLabel, setNewLabel] = useState("");
+  const [newCode, setNewCode] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api.get("/api/accounting/purchase-imputations").then((r: PurchaseImputation[]) => setList(r ?? [])).catch(() => setList([]));
+  }, []);
+
+  function choose(label: string) {
+    if (label === ADD_IMPUTATION) { setAdding(true); return; }
+    const it = list.find(i => i.label === label);
+    onChange(label, it?.code ?? "");
+  }
+
+  async function add() {
+    const l = newLabel.trim(), c = newCode.trim().toUpperCase();
+    if (!l || !c) { toast.error("Saisissez l'imputation et son code analytique."); return; }
+    setBusy(true);
+    try {
+      const row: PurchaseImputation = await api.post("/api/accounting/purchase-imputations", { label: l, code: c });
+      setList(ls => [...ls, row]);
+      onChange(row.label, row.code);
+      setAdding(false); setNewLabel(""); setNewCode("");
+      toast.success(`Imputation « ${row.label} » (${row.code}) ajoutée.`);
+    } catch (err: any) {
+      toast.error(err?.message ?? "Impossible d'ajouter l'imputation.");
+    } finally { setBusy(false); }
+  }
+
+  // Une DA existante peut porter une imputation saisie à la main avant L93
+  // (ou supprimée depuis) : on la garde affichée telle quelle.
+  const known = list.some(i => i.label === imputation);
+
+  return (
+    <>
+      <div>
+        <label style={labelStyle}>Imputation</label>
+        {adding ? (
+          <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+            <input className="u-input" autoFocus placeholder="Imputation (ex. Projet Agadir)" style={{ ...fieldStyle, flex: 2 }}
+              value={newLabel} onChange={e => setNewLabel(e.target.value)}
+              onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); add(); } if (e.key === "Escape") setAdding(false); }} />
+            <input className="u-input" placeholder="Code" style={{ ...fieldStyle, flex: 1, fontFamily: mono, textTransform: "uppercase" }}
+              value={newCode} onChange={e => setNewCode(e.target.value)}
+              onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); add(); } if (e.key === "Escape") setAdding(false); }} />
+            <button type="button" className="btn-c-primary" disabled={busy} onClick={add} title="Ajouter" style={{ marginTop: 6, marginBottom: 14, padding: "9px 11px" }}><Check size={15} /></button>
+            <button type="button" className="btn-c-ghost" disabled={busy} onClick={() => { setAdding(false); setNewLabel(""); setNewCode(""); }} title="Annuler" style={{ marginTop: 6, marginBottom: 14, padding: "9px 11px" }}><X size={15} /></button>
+          </div>
+        ) : (
+          <select className="u-input" style={fieldStyle} value={imputation} onChange={e => choose(e.target.value)}>
+            <option value="">— Choisir une imputation —</option>
+            {imputation && !known && <option value={imputation}>{imputation}</option>}
+            {list.map(i => <option key={i.id} value={i.label}>{i.label}</option>)}
+            {isAdmin && <option value={ADD_IMPUTATION}>+ Ajouter une imputation…</option>}
+          </select>
+        )}
+      </div>
+      <div>
+        <label style={labelStyle}>Code analytique</label>
+        <input className="u-input" readOnly value={code} placeholder="Rempli par l'imputation"
+          title="Le code analytique est déterminé par l'imputation choisie"
+          style={{ ...fieldStyle, fontFamily: mono, background: "var(--pal-pale)", cursor: "not-allowed" }} />
+      </div>
+    </>
+  );
+}
+
 function H2({ children }: { children: React.ReactNode }) {
   return <h2 style={{ fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif', fontSize: 26, fontWeight: 700, color: PAL.ink, margin: "0 0 18px" }}>{children}</h2>;
 }
@@ -384,8 +463,8 @@ function CreateModal({ categories, onClose, onSaved }: { categories: Category[];
             <label style={labelStyle}>Demandeur</label>
             <input className="u-input" style={{ ...fieldStyle, background: "var(--pal-pale)", cursor: "not-allowed" }} value={form.requester_name} readOnly title="Le demandeur est le titulaire du compte connecté" />
           </div>
-          <div><label style={labelStyle}>Code analytique</label><input className="u-input" placeholder="ex. BUD-2026-FORM-01" style={fieldStyle} value={form.project} onChange={e => set("project", e.target.value)} /></div>
-          <div><label style={labelStyle}>Imputation</label><input className="u-input" placeholder="ex. Budget Formation 2026" style={fieldStyle} value={form.imputation} onChange={e => set("imputation", e.target.value)} /></div>
+          <ImputationFields imputation={form.imputation} code={form.project}
+            onChange={(imp, code) => setForm(f => ({ ...f, imputation: imp, project: code }))} />
         </div>
         <label style={labelStyle}>Activité</label>
         <input className="u-input" style={fieldStyle} value={form.activity} onChange={e => set("activity", e.target.value)} />
@@ -805,8 +884,13 @@ function DetailModal({ prId, suppliers, categories, onClose, onChanged }: {
   // propre demande, pas n'importe quel autre comptable — miroir de
   // _require_decide (accounting_purchase_requests.py). V2 (admin) décide toujours.
   const selfValidated = channelFor("accounting.purchase_requests", pr.budget_estimate) === 1;
+  const isValidateur = roles.includes("validateur");
   const canDecide = can("accounting.purchase_requests", "validate_v2", pr.budget_estimate)
-    && (isAdmin || !selfValidated || pr.created_by === user?.id);
+    && (isAdmin || isValidateur || !selfValidated || pr.created_by === user?.id);
+  // Le validateur seul tranche (besoin, devis, commande) mais ne revient pas
+  // en arrière, n'émet pas la commande et ne gère pas l'échéancier.
+  const validatorOnly = isValidateur && !isAdmin && !roles.includes("comptabilite");
+  const canManageFlow = canDecide && !validatorOnly;
   const canDecideNeed = canDecide && (pr.status === "brouillon" || pr.status === "retournee");
   const inQuoteStage = pr.status === "besoin_valide" || pr.status === "en_consultation";
   // Saisie des devis : ouverte au demandeur (il ne voit que ses DA) ET à l'admin.
@@ -815,8 +899,8 @@ function DetailModal({ prId, suppliers, categories, onClose, onChanged }: {
   const canDecideQuote = canDecide && inQuoteStage;
   // Revenir à l'étape précédente — même autorité que la décision annulée.
   // Besoin validé → brouillon (uniquement sans devis saisi) ; devis retenu → consultation.
-  const canRevertNeed = canDecide && inQuoteStage && pr.quotations.length === 0;
-  const canRevertQuote = canDecide && pr.status === "devis_valide";
+  const canRevertNeed = canManageFlow && inQuoteStage && pr.quotations.length === 0;
+  const canRevertQuote = canManageFlow && pr.status === "devis_valide";
   // Mode/échéancier de paiement : défini APRÈS le choix du devis (devis retenu), avant/à la commande.
   const canPlanPayment = pr.status === "devis_valide" || !!pr.order;
   const retainedQuote = pr.quotations.find(q => q.retenu);
@@ -868,8 +952,8 @@ function DetailModal({ prId, suppliers, categories, onClose, onChanged }: {
                 <ServiceSelect value={editForm.service} onChange={v => setEditField("service", v)} />
               </div>
               <div><label style={labelStyle}>Demandeur</label><input className="u-input" style={fieldStyle} value={editForm.requester_name} onChange={e => setEditField("requester_name", e.target.value)} /></div>
-              <div><label style={labelStyle}>Code analytique</label><input className="u-input" placeholder="ex. BUD-2026-FORM-01" style={fieldStyle} value={editForm.project} onChange={e => setEditField("project", e.target.value)} /></div>
-              <div><label style={labelStyle}>Imputation</label><input className="u-input" placeholder="ex. Budget Formation 2026" style={fieldStyle} value={editForm.imputation} onChange={e => setEditField("imputation", e.target.value)} /></div>
+              <ImputationFields imputation={editForm.imputation} code={editForm.project}
+                onChange={(imp, code) => { setEditField("imputation", imp); setEditField("project", code); }} />
             </div>
             <label style={labelStyle}>Activité</label>
             <input className="u-input" style={fieldStyle} value={editForm.activity} onChange={e => setEditField("activity", e.target.value)} />
@@ -1085,7 +1169,7 @@ function DetailModal({ prId, suppliers, categories, onClose, onChanged }: {
             <div style={{ fontSize: 12, color: PAL.muted }}>
               Conditions de règlement convenues avec le fournisseur retenu (avance, jalons, échelonnement).
             </div>
-            <PaymentSchedule prId={prId} total={schedTotal} totalLabel={schedLabel} canEdit={canDecide && !locked}
+            <PaymentSchedule prId={prId} total={schedTotal} totalLabel={schedLabel} canEdit={canManageFlow && !locked}
               lockedHint={locked ? "Verrouillé — commande émise" : undefined} />
           </div>
         </div>
@@ -1096,7 +1180,7 @@ function DetailModal({ prId, suppliers, categories, onClose, onChanged }: {
         <>
           <SectionLabel>Commande</SectionLabel>
           {!pr.order ? (
-            canDecide ? (
+            canManageFlow ? (
               <div style={{ margin: "8px 0" }}>
                 <button disabled={busy} onClick={createOrder} className="btn-c btn-c-primary"><ShoppingCart size={15} />Créer la commande</button>
               </div>

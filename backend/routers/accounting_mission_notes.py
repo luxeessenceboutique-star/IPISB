@@ -43,6 +43,8 @@ MISSION_KEYS = [key for _, articles in MISSION_CATALOG for key, _ in articles]
 
 
 def _require_read(user: CurrentUser) -> None:
+    if user.is_validateur():
+        return
     """Lecture des notes de frais : admin, comptable ou caissier."""
     if not user.can_read_accounting():
         raise HTTPException(403, "Accès comptabilité requis")
@@ -114,7 +116,8 @@ def _enrich_authors(db: Client, rows: list[dict]) -> None:
 
 def _admin_ids(db: Client) -> list[str]:
     """Tous les comptes admin — destinataires des demandes d'approbation N+1."""
-    rows = db.from_("user_roles").select("user_id").eq("role", "admin").execute().data or []
+    # Admins + validateurs Comptabilité : tous ceux qui peuvent trancher.
+    rows = db.from_("user_roles").select("user_id").in_("role", ["admin", "validateur"]).execute().data or []
     return list({r["user_id"] for r in rows if r.get("user_id")})
 
 
@@ -363,7 +366,7 @@ def approve_note(
 ):
     """Approbation N+1 (admin) : la note passe « approuvée », prête à être payée
     dans l'onglet Paiements. Aucune comptabilisation encore (au paiement)."""
-    if not user.can_access_accounting_full():
+    if not user.can_validate_accounting():
         raise HTTPException(403, "Approbation réservée à l'administration (N+1).")
     note = _load_note(db, note_id)
     if (note.get("status") or "pending") != "pending":
@@ -396,7 +399,7 @@ def reject_note(
     db: Annotated[Client, Depends(get_db)],
 ):
     """Rejet N+1 (admin) avec motif obligatoire ; notifie l'initiateur."""
-    if not user.can_access_accounting_full():
+    if not user.can_validate_accounting():
         raise HTTPException(403, "Rejet réservé à l'administration (N+1).")
     comment = (body.comment or "").strip()
     if not comment:

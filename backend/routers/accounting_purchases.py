@@ -16,6 +16,17 @@ SIGNED_URL_TTL = 60 * 60  # 1 hour
 ATTACHMENT_KINDS = {"quotation", "invoice", "receipt", "document"}
 
 
+def _require_read(user: CurrentUser) -> None:
+    """Lecture : plein accès Comptabilité ou validateur (pour pouvoir trancher)."""
+    if not user.can_view_accounting_all():
+        raise HTTPException(403, "Admin only")
+
+
+def _require_validate(user: CurrentUser) -> None:
+    if not user.can_validate_accounting():
+        raise HTTPException(403, "Validation réservée à l'administration / au validateur.")
+
+
 def _require_admin(user: CurrentUser) -> None:
     if not user.can_access_accounting_full():
         raise HTTPException(403, "Admin only")
@@ -122,7 +133,7 @@ def list_purchases(
     page: int = 1,
     page_size: int = 25,
 ):
-    _require_admin(user)
+    _require_read(user)
 
     allowed_sort = {"purchase_date", "total_incl_vat", "title", "created_at"}
     if sort_by not in allowed_sort:
@@ -210,7 +221,7 @@ def get_purchase(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
-    _require_admin(user)
+    _require_read(user)
     rows = (
         db.from_("purchases")
         .select("*, accounting_categories(name), suppliers(company_name)")
@@ -319,7 +330,7 @@ def validate_order(
     décaissement réel est inscrit au journal de caisse avec sa propre nature. Le
     journal de caisse n'est donc PAS alimenté à l'émission (ce serait un engagement,
     pas un décaissement réel, et cela double-compterait les paiements)."""
-    _require_admin(user)
+    _require_validate(user)
 
     rows = (
         db.from_("purchases")
@@ -453,7 +464,7 @@ def download_attachment(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
-    _require_admin(user)
+    _require_read(user)
     rows = db.from_("accounting_attachments").select("*").eq("id", attachment_id).execute().data
     if not rows:
         raise HTTPException(404, "Not found")
@@ -487,7 +498,7 @@ async def dashboard_summary(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
-    _require_admin(user)
+    _require_read(user)
 
     purchases = (
         db.from_("purchases").select("total_incl_vat, payment_status, purchase_date").execute().data or []
@@ -524,7 +535,7 @@ def export_purchase_pdf(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
-    _require_admin(user)
+    _require_read(user)
     p_rows = db.from_("purchases").select("*").eq("id", purchase_id).execute().data
     if not p_rows:
         raise HTTPException(404, "Achat introuvable")

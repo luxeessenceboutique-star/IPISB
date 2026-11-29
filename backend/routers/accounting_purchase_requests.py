@@ -61,7 +61,7 @@ def _require_decide(user: CurrentUser, pr: dict) -> None:
     # Canal 1 (SELF_VALIDATED, <= 500 MAD) : « auto-validation » veut dire
     # l'auteur de la DA valide sa propre demande — pas n'importe quel autre
     # comptable. V2 (admin) garde toujours la main, comme sur les autres canaux.
-    if not user.is_admin() and channel_for(_ENTITY, amount) == Channel.SELF_VALIDATED:
+    if not (user.is_admin() or user.is_validateur()) and channel_for(_ENTITY, amount) == Channel.SELF_VALIDATED:
         if pr.get("created_by") != user.id:
             raise HTTPException(
                 403,
@@ -96,6 +96,19 @@ def _get_or_404(db: Client, pr_id: str) -> dict:
     return rows[0]
 
 
+def _require_view(user: CurrentUser, pr: dict) -> None:
+    """Lecture : auteur, plein accès Comptabilité ou validateur."""
+    if not user.can_view_accounting_all() and pr.get("created_by") != user.id:
+        raise HTTPException(403, "Accès réservé à l'auteur de la demande ou à l'administration.")
+
+
+def _forbid_validateur_only(user: CurrentUser) -> None:
+    """Le validateur décide (besoin / devis) mais ne gère pas le reste du
+    circuit (annuler une décision, émettre la commande, échéancier)."""
+    if user.is_validateur() and not user.can_access_accounting_full():
+        raise HTTPException(403, "Action réservée à l'administration — le validateur ne fait que valider ou refuser.")
+
+
 def _require_owner_or_admin(user: CurrentUser, pr: dict) -> None:
     """L'admin voit/gère tout ; sinon l'utilisateur ne touche que ses propres DA."""
     if not user.can_access_accounting_full() and pr.get("created_by") != user.id:
@@ -122,7 +135,7 @@ def list_requests(
     page_size = max(1, min(100, page_size))
 
     query = db.from_("purchase_requests").select("*", count="exact")
-    if not user.can_access_accounting_full():
+    if not user.can_view_accounting_all():
         query = query.eq("created_by", user.id)
     q = sanitize_filter_term(q or "")
     if q:
@@ -146,7 +159,7 @@ def get_request(
     db: Annotated[Client, Depends(get_db)],
 ):
     pr = _get_or_404(db, pr_id)
-    _require_owner_or_admin(user, pr)
+    _require_view(user, pr)
     quotes = (
         db.from_("quotations")
         .select("*, suppliers(company_name)")
@@ -246,7 +259,7 @@ def create_request(
     # lui-même est exclu, jamais toute l'administration).
     try:
         from utils.notify import notify_users
-        admin_rows = db.from_("user_roles").select("user_id").eq("role", "admin").execute().data or []
+        admin_rows = db.from_("user_roles").select("user_id").in_("role", ["admin", "validateur"]).execute().data or []
         admin_ids = list({r["user_id"] for r in admin_rows if r.get("user_id") and r["user_id"] != user.id})
         if admin_ids:
             notify_users(
@@ -325,7 +338,7 @@ def update_request(
         from utils.notify import notify_users
         num = pr.get("request_number", "")
         requester_id = pr.get("created_by")
-        admin_rows = db.from_("user_roles").select("user_id").eq("role", "admin").execute().data or []
+        admin_rows = db.from_("user_roles").select("user_id").in_("role", ["admin", "validateur"]).execute().data or []
         admin_ids = {r["user_id"] for r in admin_rows if r.get("user_id") and r["user_id"] != user.id}
         if admin_ids:
             notify_users(
@@ -475,7 +488,7 @@ def _notify_revert(db: Client, user: CurrentUser, pr: dict, pr_id: str, to_statu
         num = pr.get("request_number", "")
         label = "brouillon" if to_status == "brouillon" else "consultation (devis à revoir)"
         requester_id = pr.get("created_by")
-        admin_rows = db.from_("user_roles").select("user_id").eq("role", "admin").execute().data or []
+        admin_rows = db.from_("user_roles").select("user_id").in_("role", ["admin", "validateur"]).execute().data or []
         admin_ids = {r["user_id"] for r in admin_rows if r.get("user_id") and r["user_id"] != user.id}
         if admin_ids:
             notify_users(
@@ -509,6 +522,7 @@ def revert_request(
     validation du besoin (les supprimer d'abord), commande déjà validée pour
     annuler le devis retenu (statut alors verrouillé, hors de portée ici)."""
     pr = _get_or_404(db, pr_id)
+    _forbid_validateur_only(user)
     _require_decide(user, pr)
 
     if pr["status"] in ("besoin_valide", "en_consultation"):
@@ -563,6 +577,7 @@ def create_order(
     """Crée la commande (ligne purchases) à partir du devis retenu. Garde-fou :
     la DA doit être 'devis_valide' avec un devis retenu, et sans commande existante."""
     pr = _get_or_404(db, pr_id)
+    _forbid_validateur_only(user)
     _require_decide(user, pr)
     if pr["status"] != "devis_valide":
         raise HTTPException(400, "La DA doit être au statut 'devis validé' pour émettre une commande.")
@@ -651,6 +666,7 @@ def replace_installments(
     devis retenu/la commande — un total inférieur reste permis (échéancier
     encore incomplet)."""
     pr = _get_or_404(db, pr_id)
+    _forbid_validateur_only(user)
     _require_decide(user, pr)
     if pr["status"] not in INSTALLMENT_EDIT_ALLOWED:
         raise HTTPException(400, "Le mode de paiement se définit une fois le devis retenu.")
@@ -808,7 +824,7 @@ def download_cdc_attachment(
     db: Annotated[Client, Depends(get_db)],
 ):
     pr = _get_or_404(db, pr_id)
-    _require_owner_or_admin(user, pr)
+    _require_view(user, pr)
     if not pr.get("cdc_attachment_path"):
         raise HTTPException(404, "Aucun cahier des charges joint à cette demande.")
     signed = db.storage.from_(BUCKET).create_signed_url(pr["cdc_attachment_path"], SIGNED_URL_TTL)
@@ -849,7 +865,7 @@ def export_request_pdf(
     db: Annotated[Client, Depends(get_db)],
 ):
     pr = _get_or_404(db, pr_id)
-    _require_owner_or_admin(user, pr)
+    _require_view(user, pr)
 
     # Fetch quotes
     quotes = (
