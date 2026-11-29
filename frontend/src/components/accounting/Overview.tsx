@@ -94,7 +94,7 @@ function ChartCard({ title, sub, height=260, delay=0, children, glass }: {
 }) {
   return (
     <FadeUp delay={delay}>
-      <div className="dash-card" style={{ padding:"20px 22px", height:"100%", boxSizing:"border-box", background: glass?"linear-gradient(135deg,oklch(97% .015 170),oklch(99% .005 160))":C.paper }}>
+      <div className="dash-card" style={{ padding:"20px 22px", height:"100%", boxSizing:"border-box", background: glass?"linear-gradient(135deg,light-dark(oklch(97% .015 170), oklch(25% 0.015 170)),light-dark(oklch(99% .005 160), oklch(26% 0.005 160)))":C.paper }}>
         <SH sub={sub}>{title}</SH>
         <div style={{ width:"100%", height }}>{children}</div>
       </div>

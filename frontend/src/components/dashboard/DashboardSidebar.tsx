@@ -163,7 +163,7 @@ export function DashboardSidebar({
     <aside className="sb-aside" style={{
       position: "relative", overflow: "hidden",
       // Rail vert clair (identité santé) — dégradé doux, texte encre.
-      background: "linear-gradient(180deg, oklch(96.5% 0.035 155) 0%, oklch(94% 0.045 158) 55%, oklch(92% 0.05 162) 100%)",
+      background: "linear-gradient(180deg, light-dark(oklch(96.5% 0.035 155), oklch(25% 0.035 155)) 0%, light-dark(oklch(94% 0.045 158), oklch(24% 0.045 158)) 55%, light-dark(oklch(92% 0.05 162), oklch(23% 0.05 162)) 100%)",
       borderInlineEnd: "1px solid oklch(86% 0.045 160)",
       color: "var(--pal-ink)",
       padding: collapsed ? "20px 10px 16px" : "20px 14px 16px",
