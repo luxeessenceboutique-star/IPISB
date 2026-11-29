@@ -31,7 +31,7 @@ export const Route = createFileRoute("/dashboard/rh_/employees_/$employeeId")({
 });
 
 const PAL = {
-  ink: "oklch(22% 0.025 175)", muted: "oklch(48% 0.02 180)", line: "oklch(88% 0.015 170)", paper: "oklch(99% 0.005 160)",
+  ink: "var(--pal-ink)", muted: "var(--pal-muted)", line: "var(--pal-line)", paper: "var(--pal-paper)",
 };
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 const MONTHS = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
@@ -1105,7 +1105,7 @@ function AnalyseTab({ employee, onApplied }: { employee: Employee; onApplied: ()
   return (
     <div className="anim-fade">
       {state.stale && (
-        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 16px", borderRadius: 12, background: "oklch(96% 0.04 85)", border: "1px solid oklch(85% 0.08 85)", marginBottom: 16, fontSize: 12.5, color: "oklch(40% 0.07 70)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 16px", borderRadius: 12, background: "light-dark(oklch(96% 0.04 85), oklch(28% 0.04 85))", border: "1px solid oklch(85% 0.08 85)", marginBottom: 16, fontSize: 12.5, color: "light-dark(oklch(40% 0.07 70), oklch(84% 0.07 70))" }}>
           <TriangleAlert size={15} strokeWidth={1.8} style={{ flexShrink: 0 }} />
           Le dossier a changé depuis cette analyse — relancez-la pour la mettre à jour.
         </div>
@@ -1133,8 +1133,8 @@ function AnalyseTab({ employee, onApplied }: { employee: Employee; onApplied: ()
       )}
 
       {a.alertes.length > 0 && (
-        <div className="dash-card" style={{ padding: "16px 22px", marginBottom: 16, borderColor: "oklch(85% 0.08 85)" }}>
-          <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase" as const, color: "oklch(52% 0.12 70)", display: "flex", alignItems: "center", gap: 7, marginBottom: 10 }}>
+        <div className="dash-card" style={{ padding: "16px 22px", marginBottom: 16, borderColor: "light-dark(oklch(85% 0.08 85), oklch(34% 0.06 85))" }}>
+          <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase" as const, color: "light-dark(oklch(52% 0.12 70), oklch(79% 0.12 70))", display: "flex", alignItems: "center", gap: 7, marginBottom: 10 }}>
             <TriangleAlert size={13} strokeWidth={1.8} />À vérifier
           </div>
           {a.alertes.map((al, i) => (

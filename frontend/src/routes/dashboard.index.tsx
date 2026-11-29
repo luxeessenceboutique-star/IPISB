@@ -189,7 +189,7 @@ function DashboardHome() {
 
       {/* ── Onglets Aperçu / Agenda de gestion ── */}
       {showAgendaGestion && (
-        <div className="seg-tabs" role="tablist" style={{ display: "inline-flex", gap: 4, padding: 4, borderRadius: 14, background: "oklch(95.5% .012 165)", border: "1px solid var(--pal-line-soft)" }}>
+        <div className="seg-tabs" role="tablist" style={{ display: "inline-flex", gap: 4, padding: 4, borderRadius: 14, background: "light-dark(oklch(95.5% .012 165), oklch(27% 0.012 165))", border: "1px solid var(--pal-line-soft)" }}>
           {([
             { key: "apercu" as const, label: "Aperçu", icon: Home },
             { key: "agenda-gestion" as const, label: t("dash.agendaGestion"), icon: ListChecks },
@@ -244,7 +244,7 @@ function DashboardHome() {
               )}
               {isAdmin && (
                 <div className="dash-card vital">
-                  <div style={{ display: "flex", justifyContent: "space-between" }}><span className="mono-eyebrow">À valider</span><span className="vital-tile" style={{ background: "oklch(95% .045 80)", color: "oklch(46% .1 65)" }}><ShieldCheck size={16} /></span></div>
+                  <div style={{ display: "flex", justifyContent: "space-between" }}><span className="mono-eyebrow">À valider</span><span className="vital-tile" style={{ background: "light-dark(oklch(95% .045 80), oklch(27% 0.045 80))", color: "light-dark(oklch(46% .1 65), oklch(82% 0.1 65))" }}><ShieldCheck size={16} /></span></div>
                   <div className="v"><Odometer value={pending.length} label={`${pending.length} en attente`} delayIndex={3} /><span className="unit">en attente</span></div>
                   <Link to="/dashboard/accounting" search={{ tab: "validations", scope: undefined }} className="link-c" style={{ fontSize: 12.5, fontWeight: 700, color: "var(--pal-primary)", textDecoration: "none" }}>Ouvrir la file complète →</Link>
                 </div>
@@ -257,7 +257,7 @@ function DashboardHome() {
                 </div>
               )}
               <Link to="/dashboard/notifications" className="dash-card vital" style={{ textDecoration: "none" }}>
-                <div style={{ display: "flex", justifyContent: "space-between" }}><span className="mono-eyebrow">Notifications</span><span className="vital-tile" style={{ background: "oklch(94.5% .03 250)", color: "oklch(42% .1 255)" }}><Bell size={16} /></span></div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span className="mono-eyebrow">Notifications</span><span className="vital-tile" style={{ background: "light-dark(oklch(94.5% .03 250), oklch(27% 0.03 250))", color: "light-dark(oklch(42% .1 255), oklch(83% 0.1 255))" }}><Bell size={16} /></span></div>
                 <div className="v"><Odometer value={unread} delayIndex={8} /><span className="unit">non lues</span></div>
                 <span style={{ fontSize: 12, color: "var(--pal-muted)" }}>Les validations urgentes remontent en premier</span>
               </Link>

@@ -7,7 +7,7 @@ import { SectionLabel, EmptyHint } from "@/components/dashboard/ui";
 import { fmtMAD } from "./Overview";
 
 const PAL = {
-  ink: "oklch(22% 0.025 175)", muted: "oklch(48% 0.02 180)", line: "oklch(88% 0.015 170)", paper: "oklch(99% 0.005 160)",
+  ink: "var(--pal-ink)", muted: "var(--pal-muted)", line: "var(--pal-line)", paper: "var(--pal-paper)",
 };
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 const mono = '"JetBrains Mono", ui-monospace, monospace';
@@ -52,7 +52,7 @@ type Invoice = {
 
 const fieldStyle = { marginTop: 8, marginBottom: 16, width: "100%", padding: "11px 14px", border: `1px solid ${PAL.line}`, borderRadius: 10, fontFamily: sans, fontSize: 14, color: PAL.ink, background: PAL.paper, outline: "none", boxSizing: "border-box" as const };
 const labelStyle = { fontFamily: sans, fontSize: 11, fontWeight: 600, color: PAL.muted, letterSpacing: ".1em", textTransform: "uppercase" as const };
-const th: React.CSSProperties = { padding: "9px 12px", borderBottom: `1px solid ${PAL.line}`, fontFamily: sans, fontSize: 10.5, fontWeight: 700, letterSpacing: ".05em", textTransform: "uppercase", color: PAL.muted, background: "oklch(97% 0.008 170)", whiteSpace: "nowrap" };
+const th: React.CSSProperties = { padding: "9px 12px", borderBottom: `1px solid ${PAL.line}`, fontFamily: sans, fontSize: 10.5, fontWeight: 700, letterSpacing: ".05em", textTransform: "uppercase", color: PAL.muted, background: "light-dark(oklch(97% 0.008 170), oklch(28% 0.008 170))", whiteSpace: "nowrap" };
 const td: React.CSSProperties = { padding: "9px 12px", borderBottom: `1px solid ${PAL.line}`, fontSize: 12.5, color: PAL.ink, whiteSpace: "nowrap", verticalAlign: "middle" };
 
 function fmtDate(s?: string | null) {

@@ -6,6 +6,7 @@ import { PageHead, SegTabs } from "@/components/dashboard/ui";
 import { PreviewModal, type Preview } from "@/components/dashboard/preview";
 import { GeneratedDocumentsTab } from "@/components/documents/GeneratedDocumentsTab";
 import { FolderLibraryTab } from "@/components/documents/FolderLibraryTab";
+import { useUrlTab } from "@/lib/useUrlTab";
 
 export const Route = createFileRoute("/dashboard/documents")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/dashboard/documents")({
 });
 
 const PAL = {
-  ink: "oklch(22% 0.025 175)", muted: "oklch(48% 0.02 180)", line: "oklch(88% 0.015 170)", paper: "oklch(99% 0.005 160)",
+  ink: "var(--pal-ink)", muted: "var(--pal-muted)", line: "var(--pal-line)", paper: "var(--pal-paper)",
 };
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 
@@ -41,6 +42,7 @@ function DocumentsPage() {
   // Sidebar deep-links all point at this same route with a different ?tab= —
   // resync without a remount, same pattern as dashboard.accounting.tsx.
   useEffect(() => { if (searchTab) setTab(searchTab === "folders" ? "folders" : "templates"); }, [searchTab]);
+  useUrlTab(tab); // F5 → reste sur le même onglet
   const [preview, setPreview] = useState<Preview | null>(null);
 
   return (

@@ -40,10 +40,10 @@ const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 const mono = '"JetBrains Mono", ui-monospace, monospace';
 const MONTHS_SHORT = ["janv.","fevr.","mars","avr.","mai","juin","juil.","aout","sept.","oct.","nov.","dec."];
 const C = {
-  primary:"oklch(48% 0.085 175)", mid:"oklch(62% 0.085 170)", accent:"oklch(72% 0.11 60)",
+  primary:"var(--pal-primary)", mid:"var(--pal-mid)", accent:"oklch(72% 0.11 60)",
   good:"oklch(70% 0.13 155)", warn:"oklch(78% 0.12 80)", danger:"oklch(64% 0.18 25)",
-  ink:"oklch(22% 0.025 175)", muted:"oklch(48% 0.02 180)", line:"oklch(88% 0.015 170)",
-  pale:"oklch(94% 0.025 165)", paper:"oklch(99% 0.005 160)",
+  ink:"var(--pal-ink)", muted:"var(--pal-muted)", line:"var(--pal-line)",
+  pale:"var(--pal-pale)", paper:"var(--pal-paper)",
 };
 const PIE_COLORS = [C.primary, C.mid, C.accent, C.good, C.warn, C.danger];
 const STATUS_COLORS = [C.good, C.warn, C.accent, C.danger];
@@ -139,7 +139,7 @@ function KpiCard({ label, value, money, icon:Icon, tone, spark, delay }: {
   label:string; value:number; money:boolean; icon:React.ElementType;
   tone:"success"|"danger"|"primary"|"warn"; spark?:number[]; delay?:number;
 }) {
-  const bg = { success:"oklch(93% .04 155)", danger:"oklch(93% .05 25)", primary:"oklch(93% .035 175)", warn:"oklch(93% .05 80)" };
+  const bg = { success:"light-dark(oklch(93% .04 155), oklch(26% 0.04 155))", danger:"light-dark(oklch(93% .05 25), oklch(26% 0.05 25))", primary:"light-dark(oklch(93% .035 175), oklch(26% 0.035 175))", warn:"light-dark(oklch(93% .05 80), oklch(26% 0.05 80))" };
   const fg = { success:C.good, danger:C.danger, primary:C.primary, warn:C.warn };
   return (
     <FadeUp delay={delay??0}>

@@ -3,7 +3,7 @@ import { api } from "@/lib/api";
 import { ChevronDown, X } from "lucide-react";
 
 const PAL = {
-  ink: "oklch(22% 0.025 175)", muted: "oklch(48% 0.02 180)", line: "oklch(88% 0.015 170)", paper: "oklch(99% 0.005 160)",
+  ink: "var(--pal-ink)", muted: "var(--pal-muted)", line: "var(--pal-line)", paper: "var(--pal-paper)",
 };
 const sectionLabelStyle = { fontSize: 10.5, fontWeight: 700, color: PAL.muted, letterSpacing: ".08em", textTransform: "uppercase" as const, padding: "4px 8px 2px" };
 

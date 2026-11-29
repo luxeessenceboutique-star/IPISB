@@ -18,18 +18,18 @@ export const Route = createFileRoute("/dashboard/meetings")({
 });
 
 const PAL = {
-  ink:     "oklch(22% 0.025 175)",
-  text:    "oklch(34% 0.03 180)",
-  muted:   "oklch(48% 0.02 180)",
-  primary: "oklch(48% 0.085 175)",
-  mid:     "oklch(62% 0.085 170)",
-  soft:    "oklch(82% 0.045 165)",
-  pale:    "oklch(94% 0.025 165)",
-  cream:   "oklch(97% 0.012 90)",
-  paper:   "oklch(99% 0.005 160)",
+  ink:     "var(--pal-ink)",
+  text:    "var(--pal-text)",
+  muted:   "var(--pal-muted)",
+  primary: "var(--pal-primary)",
+  mid:     "var(--pal-mid)",
+  soft:    "var(--pal-soft)",
+  pale:    "var(--pal-pale)",
+  cream:   "var(--pal-cream)",
+  paper:   "var(--pal-paper)",
   danger:  "oklch(64% 0.18 25)",
-  success: "oklch(55% 0.14 150)",
-  line:    "oklch(88% 0.015 170)",
+  success: "light-dark(oklch(55% 0.14 150), oklch(78% 0.12 150))",
+  line:    "var(--pal-line)",
 };
 const sans  = '"Plus Jakarta Sans", system-ui, sans-serif';
 const serif = '"Plus Jakarta Sans", system-ui, sans-serif';

@@ -14,13 +14,13 @@ import {
 } from "./types";
 
 const PAL = {
-  ink: "oklch(22% 0.025 175)", muted: "oklch(48% 0.02 180)", line: "oklch(88% 0.015 170)", paper: "oklch(99% 0.005 160)",
+  ink: "var(--pal-ink)", muted: "var(--pal-muted)", line: "var(--pal-line)", paper: "var(--pal-paper)",
 };
 
 // Couleur de pastille par colonne (langage « Pouls »).
 export const STATUS_DOT: Record<TaskStatus, string> = {
-  todo: "oklch(48% 0.02 180)", in_progress: "oklch(55% 0.1 250)", in_review: "oklch(72% 0.11 60)",
-  done: "oklch(48% 0.085 175)", blocked: "oklch(64% 0.18 25)", cancelled: "oklch(70% 0.01 180)",
+  todo: "var(--pal-muted)", in_progress: "light-dark(oklch(55% 0.1 250), oklch(78% 0.1 250))", in_review: "oklch(72% 0.11 60)",
+  done: "var(--pal-primary)", blocked: "oklch(64% 0.18 25)", cancelled: "oklch(70% 0.01 180)",
 };
 export const STATUS_CHIP: Record<TaskStatus, string> = {
   todo: "chip-c", in_progress: "chip-c chip-c-blue", in_review: "chip-c chip-c-amber",
@@ -73,7 +73,7 @@ function TaskCard({ task, users, onOpen, index }: { task: Task; users: Assignabl
           </span>
         )}
         {task.due_date && (
-          <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11.5, fontWeight: 600, color: late ? "oklch(50% 0.15 25)" : PAL.muted, marginInlineStart: "auto" }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11.5, fontWeight: 600, color: late ? "light-dark(oklch(50% 0.15 25), oklch(80% 0.12 25))" : PAL.muted, marginInlineStart: "auto" }}>
             <CalendarClock size={12} strokeWidth={1.8} />{new Date(task.due_date + "T00:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
           </span>
         )}
@@ -106,8 +106,8 @@ export function TaskStats({ tasks }: { tasks: Task[] }) {
   const done = tasks.filter(t => t.status === "done").length;
   const items = [
     { label: "Tâches ouvertes", value: open, tone: "var(--pal-primary-deep)", bg: "var(--pal-pale)" },
-    { label: "En retard", value: late, tone: "oklch(50% 0.15 25)", bg: "oklch(95% 0.03 25)" },
-    { label: "Terminées", value: done, tone: "oklch(40% 0.09 250)", bg: "oklch(94% 0.03 250)" },
+    { label: "En retard", value: late, tone: "light-dark(oklch(50% 0.15 25), oklch(80% 0.12 25))", bg: "light-dark(oklch(95% 0.03 25), oklch(27% 0.03 25))" },
+    { label: "Terminées", value: done, tone: "light-dark(oklch(40% 0.09 250), oklch(84% 0.09 250))", bg: "light-dark(oklch(94% 0.03 250), oklch(26% 0.03 250))" },
   ];
   return (
     <div className="task-stats">

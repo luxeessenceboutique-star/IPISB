@@ -11,7 +11,7 @@ import { fmtMAD } from "./Overview";
 import { useAuth } from "@/lib/auth";
 
 const PAL = {
-  ink: "oklch(22% 0.025 175)", muted: "oklch(48% 0.02 180)", line: "oklch(88% 0.015 170)", paper: "oklch(99% 0.005 160)",
+  ink: "var(--pal-ink)", muted: "var(--pal-muted)", line: "var(--pal-line)", paper: "var(--pal-paper)",
 };
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 const mono = '"JetBrains Mono", ui-monospace, monospace';
@@ -71,18 +71,18 @@ const METHODS = ["espèce", "chèque", "virement", "autre"];
 
 // États d'alerte de paiement (manque cumulé = total dû à ce jour − total payé)
 const ALERT: Record<string, { tint: string; color: string; label: (v: string) => string }> = {
-  retard:  { tint: "oklch(97% 0.03 25)",  color: "oklch(55% 0.18 25)",  label: v => `Manque ${v}` },
-  rappel:  { tint: "oklch(98% 0.03 85)",  color: "oklch(58% 0.14 75)",  label: v => `Manque ${v}` },
-  a_jour:  { tint: "transparent",         color: "oklch(55% 0.13 155)", label: () => "À jour" },
-  abandon: { tint: "oklch(97% 0.005 160)", color: "oklch(48% 0.02 180)", label: () => "Abandon" },
+  retard:  { tint: "light-dark(oklch(97% 0.03 25), oklch(28% 0.03 25))",  color: "light-dark(oklch(55% 0.18 25), oklch(78% 0.12 25))",  label: v => `Manque ${v}` },
+  rappel:  { tint: "light-dark(oklch(98% 0.03 85), oklch(28% 0.03 85))",  color: "light-dark(oklch(58% 0.14 75), oklch(78% 0.12 75))",  label: v => `Manque ${v}` },
+  a_jour:  { tint: "transparent",         color: "light-dark(oklch(55% 0.13 155), oklch(78% 0.12 155))", label: () => "À jour" },
+  abandon: { tint: "light-dark(oklch(97% 0.005 160), oklch(28% 0.005 160))", color: "var(--pal-muted)", label: () => "Abandon" },
 };
 
 // Retard échelonné sur le MOIS COURANT (temporel, distinct du manque d'argent).
 // Gradation : rappel (échéance dépassée) → danger (J+5) → critique (J+10).
 const OVERDUE: Record<"rappel" | "danger" | "critique", { bg: string; fg: string; bd: string; label: (d: number) => string }> = {
-  rappel:   { bg: "oklch(96% 0.035 85)",  fg: "oklch(52% 0.11 72)",  bd: "oklch(88% 0.06 82)",  label: () => "Échéance dépassée" },
-  danger:   { bg: "oklch(95% 0.055 55)",  fg: "oklch(52% 0.15 48)",  bd: "oklch(85% 0.09 55)",  label: d => `Retard ${d} j` },
-  critique: { bg: "oklch(95.5% 0.035 25)", fg: "oklch(49% 0.17 25)", bd: "oklch(85% 0.09 25)",  label: d => `Critique · ${d} j` },
+  rappel:   { bg: "light-dark(oklch(96% 0.035 85), oklch(28% 0.035 85))",  fg: "light-dark(oklch(52% 0.11 72), oklch(79% 0.11 72))",  bd: "light-dark(oklch(88% 0.06 82), oklch(32% 0.06 82))",  label: () => "Échéance dépassée" },
+  danger:   { bg: "light-dark(oklch(95% 0.055 55), oklch(27% 0.055 55))",  fg: "light-dark(oklch(52% 0.15 48), oklch(79% 0.12 48))",  bd: "light-dark(oklch(85% 0.09 55), oklch(34% 0.06 55))",  label: d => `Retard ${d} j` },
+  critique: { bg: "light-dark(oklch(95.5% 0.035 25), oklch(27% 0.035 25))", fg: "light-dark(oklch(49% 0.17 25), oklch(80% 0.12 25))", bd: "light-dark(oklch(85% 0.09 25), oklch(34% 0.06 25))",  label: d => `Critique · ${d} j` },
 };
 
 const num = (v: number) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(v || 0);
@@ -130,10 +130,10 @@ function todayISO(): string {
 // ── Code couleur du comportement de paiement (par cellule / mois) ────────────
 type Tone = "green" | "yellow" | "orange" | "red";
 const TONE_BG: Record<Tone, string> = {
-  green:  "oklch(93% 0.06 155)",
-  yellow: "oklch(94% 0.09 100)",
-  orange: "oklch(92% 0.1 62)",
-  red:    "oklch(92% 0.07 25)",
+  green:  "light-dark(oklch(93% 0.06 155), oklch(26% 0.06 155))",
+  yellow: "light-dark(oklch(94% 0.09 100), oklch(26% 0.06 100))",
+  orange: "light-dark(oklch(92% 0.1 62), oklch(30% 0.06 62))",
+  red:    "light-dark(oklch(92% 0.07 25), oklch(30% 0.06 25))",
 };
 const TONE_BORDER: Record<Tone, string> = {
   green:  "oklch(78% 0.12 155)",
@@ -152,9 +152,9 @@ const TONE_LABEL: Record<Tone, string> = {
 // l'échéance tolérée (due_day + grace_days). L'argent est là → on garde une base
 // « payée », et on SIGNALE le retard en ambre DOUX (tokens design system, chip-c-amber)
 // pour tracer le comportement sans alourdir la colonne.
-const LATE_BG = "oklch(96.5% 0.03 88)";     // fond ambre très doux
+const LATE_BG = "light-dark(oklch(96.5% 0.03 88), oklch(28% 0.03 88))";     // fond ambre très doux
 const LATE_BAR = "oklch(80% 0.1 75)";       // liseré gauche subtil
-const LATE_TEXT = "oklch(52% 0.12 65)";     // texte/icône ambre lisible (contraste AA)
+const LATE_TEXT = "light-dark(oklch(52% 0.12 65), oklch(79% 0.12 65))";     // texte/icône ambre lisible (contraste AA)
 
 /** Date ISO → « JJ/MM » (fr). Renvoie "" si vide/invalide. */
 function fmtDay(iso: string | null): string {
@@ -231,7 +231,7 @@ function EditableNumber({ value, onChange, min = 0, max, width = 74 }: {
           if (max != null && n > max) n = max;
           onChange(n);
         }}
-        style={{ width, padding: "5px 7px", border: `1px solid ${PAL.line}`, borderRadius: 7, fontFamily: mono, fontSize: 12.5, textAlign: "right", color: PAL.ink, background: changed ? "oklch(98% 0.03 85)" : PAL.paper, outline: "none" }}
+        style={{ width, padding: "5px 7px", border: `1px solid ${PAL.line}`, borderRadius: 7, fontFamily: mono, fontSize: 12.5, textAlign: "right", color: PAL.ink, background: changed ? "light-dark(oklch(98% 0.03 85), oklch(28% 0.03 85))" : PAL.paper, outline: "none" }}
       />
     </span>
   );
@@ -323,7 +323,7 @@ function PaymentModal({ classId, student, months, payments, defaultMonth, onClos
               </button>
               {canDelete && (
                 <button onClick={() => setConfirmDel(p)} disabled={busy} title="Supprimer ce versement"
-                  style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 26, height: 26, borderRadius: 7, border: `1px solid ${PAL.line}`, background: PAL.paper, cursor: "pointer", color: "oklch(55% 0.18 25)" }}>
+                  style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 26, height: 26, borderRadius: 7, border: `1px solid ${PAL.line}`, background: PAL.paper, cursor: "pointer", color: "light-dark(oklch(55% 0.18 25), oklch(78% 0.12 25))" }}>
                   <Trash2 size={14} />
                 </button>
               )}
@@ -423,12 +423,12 @@ function PlanModal({ classId, student, months, onClose, onSaved }: {
         <div style={{ flex: 1 }}><Field label="Mensualité (MAD)"><input type="number" min="0" step="any" value={form.monthly_fee} onChange={e => set("monthly_fee", e.target.value)} style={{ ...fieldStyle, fontFamily: mono }} placeholder="ex. 2000" autoFocus /></Field></div>
         <div style={{ flex: 1 }}><Field label="Frais d'inscription (optionnel)"><input type="number" min="0" step="any" value={form.advance} onChange={e => set("advance", e.target.value)} style={{ ...fieldStyle, fontFamily: mono }} placeholder="0" /></Field></div>
       </div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, margin: "-4px 0 16px", padding: "10px 14px", borderRadius: 10, background: "oklch(97% 0.02 175)", border: `1px solid ${PAL.line}` }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, margin: "-4px 0 16px", padding: "10px 14px", borderRadius: 10, background: "light-dark(oklch(97% 0.02 175), oklch(28% 0.02 175))", border: `1px solid ${PAL.line}` }}>
         <span style={{ fontSize: 12.5, color: PAL.muted }}>Budget scolarité <span style={{ fontSize: 11 }}>(Mensualité × {months} mois — hors frais d'inscription)</span></span>
         <span style={{ fontFamily: mono, fontSize: 16, fontWeight: 700, color: "var(--pal-primary)" }}>{fmtMAD(budget)}</span>
       </div>
       <div style={{ display: "flex", gap: 12 }}>
-        <div style={{ flex: 1 }}><Field label="N° d'inscription"><input type="text" value={form.enrollment_number || "—"} readOnly style={{ ...fieldStyle, fontFamily: mono, color: PAL.ink, background: "oklch(97% 0.01 175)", cursor: "default" }} tabIndex={-1} /></Field></div>
+        <div style={{ flex: 1 }}><Field label="N° d'inscription"><input type="text" value={form.enrollment_number || "—"} readOnly style={{ ...fieldStyle, fontFamily: mono, color: PAL.ink, background: "light-dark(oklch(97% 0.01 175), oklch(28% 0.01 175))", cursor: "default" }} tabIndex={-1} /></Field></div>
         <div style={{ flex: 1 }}><Field label="Date d'inscription"><input type="date" value={form.enrollment_date} onChange={e => set("enrollment_date", e.target.value)} style={fieldStyle} /></Field></div>
       </div>
       <Field label="Statut">
@@ -612,12 +612,12 @@ export function AccountingTuitionTracking({ readOnly = false }: { readOnly?: boo
       <div style={{ fontFamily: sans }}>
         {/* Bandeau d'alertes */}
         {alerts.total > 0 && (
-          <div className="dash-card anim-rise" style={{ padding: "16px 20px", marginBottom: 18, border: "1px solid oklch(70% 0.14 25)", background: "oklch(97% 0.03 25)" }}>
+          <div className="dash-card anim-rise" style={{ padding: "16px 20px", marginBottom: 18, border: "1px solid oklch(70% 0.14 25)", background: "light-dark(oklch(97% 0.03 25), oklch(28% 0.03 25))" }}>
             <button onClick={() => setShowAlerts(s => !s)} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "transparent", border: 0, cursor: "pointer", textAlign: "left" }}>
-              <AlertTriangle size={20} strokeWidth={1.9} style={{ color: "oklch(55% 0.18 25)", flexShrink: 0 }} />
+              <AlertTriangle size={20} strokeWidth={1.9} style={{ color: "light-dark(oklch(55% 0.18 25), oklch(78% 0.12 25))", flexShrink: 0 }} />
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 14, fontWeight: 700, color: PAL.ink }}>{alerts.total} élève{alerts.total > 1 ? "s" : ""} en retard de paiement</div>
-                <div style={{ fontSize: 12.5, color: PAL.muted }}>Montant à recouvrer : <strong style={{ fontFamily: mono, color: "oklch(50% 0.18 25)" }}>{fmtMAD(alerts.montant_total)}</strong></div>
+                <div style={{ fontSize: 12.5, color: PAL.muted }}>Montant à recouvrer : <strong style={{ fontFamily: mono, color: "light-dark(oklch(50% 0.18 25), oklch(80% 0.12 25))" }}>{fmtMAD(alerts.montant_total)}</strong></div>
               </div>
               <ChevronRight size={18} style={{ color: PAL.muted, transform: showAlerts ? "rotate(90deg)" : "none", transition: "transform .2s" }} />
             </button>
@@ -686,7 +686,7 @@ export function AccountingTuitionTracking({ readOnly = false }: { readOnly?: boo
                   fontFamily: sans, fontSize: 12.5, fontWeight: 600, cursor: "pointer", transition: "all .15s",
                 }}>
                 {f.label}
-                <span style={{ fontFamily: mono, fontSize: 11, fontWeight: 700, padding: "0 6px", borderRadius: 999, background: active ? "rgba(255,255,255,.22)" : "oklch(95% 0.01 175)", color: active ? "#fff" : PAL.muted }}>{counts[f.key]}</span>
+                <span style={{ fontFamily: mono, fontSize: 11, fontWeight: 700, padding: "0 6px", borderRadius: 999, background: active ? "rgba(255,255,255,.22)" : "light-dark(oklch(95% 0.01 175), oklch(27% 0.01 175))", color: active ? "#fff" : PAL.muted }}>{counts[f.key]}</span>
               </button>
             );
           })}
@@ -719,7 +719,7 @@ export function AccountingTuitionTracking({ readOnly = false }: { readOnly?: boo
                     {s.alert === "retard" && <span className="chip-c chip-c-red" style={{ fontSize: 11 }}>Manque {fmtMAD(s.late_amount)}</span>}
                     {s.alert === "rappel" && <span className="chip-c chip-c-amber" style={{ fontSize: 11 }}>Rappel</span>}
                     {s.late_behavior_count > 0 && <span className="chip-c chip-c-amber" style={{ fontSize: 11 }}>{s.late_behavior_count} payé(s) en retard</span>}
-                    <span style={{ fontFamily: mono, fontSize: 12, color: s.reste > 0 ? "oklch(50% 0.18 25)" : PAL.muted }}>Reste {fmtMAD(s.reste)}</span>
+                    <span style={{ fontFamily: mono, fontSize: 12, color: s.reste > 0 ? "light-dark(oklch(50% 0.18 25), oklch(80% 0.12 25))" : PAL.muted }}>Reste {fmtMAD(s.reste)}</span>
                     <span style={{ fontSize: 12, color: PAL.muted, minWidth: 90, textAlign: "right" }}>{s.class_name}</span>
                     <ChevronRight size={15} style={{ color: PAL.muted, flexShrink: 0 }} />
                   </button>
@@ -752,7 +752,7 @@ export function AccountingTuitionTracking({ readOnly = false }: { readOnly?: boo
                     </div>
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5 }}>
                       <span style={{ color: PAL.muted }}>Reste à percevoir</span>
-                      <span style={{ fontFamily: mono, color: c.total_reste > 0 ? "oklch(50% 0.18 25)" : PAL.ink }}>{fmtMAD(c.total_reste)}</span>
+                      <span style={{ fontFamily: mono, color: c.total_reste > 0 ? "light-dark(oklch(50% 0.18 25), oklch(80% 0.12 25))" : PAL.ink }}>{fmtMAD(c.total_reste)}</span>
                     </div>
                   </button>
                 ))}
@@ -787,7 +787,7 @@ export function AccountingTuitionTracking({ readOnly = false }: { readOnly?: boo
         <div className="dash-card"><EmptyHint icon={<Users size={28} strokeWidth={1.7} />} text="Aucun élève inscrit dans cette promo. Inscrivez des élèves depuis la fiche de la classe." /></div>
       ) : (
         <>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16, rowGap: 8, marginBottom: 12, padding: "10px 14px", borderRadius: 12, background: "oklch(98% 0.004 160)", border: `1px solid ${PAL.line}` }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16, rowGap: 8, marginBottom: 12, padding: "10px 14px", borderRadius: 12, background: "light-dark(oklch(98% 0.004 160), oklch(28% 0.004 160))", border: `1px solid ${PAL.line}` }}>
           <span style={{ fontSize: 12, fontWeight: 700, color: PAL.ink }}>Comportement de paiement (par mois) :</span>
           <LegendSwatch tone="green" />
           <LegendSwatch tone="yellow" />
@@ -826,12 +826,12 @@ export function AccountingTuitionTracking({ readOnly = false }: { readOnly?: boo
               {matrix.students.map(s => {
                 const faded = s.enrollment_status === "abandon";
                 const isHi = s.student_id === highlight;   // élève ciblé par la recherche
-                const stickyBg = isHi ? "oklch(96% 0.05 175)" : faded ? "oklch(97% 0.005 160)" : PAL.paper;
+                const stickyBg = isHi ? "light-dark(oklch(96% 0.05 175), oklch(28% 0.05 175))" : faded ? "light-dark(oklch(97% 0.005 160), oklch(28% 0.005 160))" : PAL.paper;
                 const behind = !faded && s.late_amount > 0.5;   // globalement en retard (tolérance d'arrondi)
                 const badge = (s.alert === "retard" || s.alert === "rappel") ? ALERT[s.alert] : null;
                 return (
                   <tr key={s.student_id} ref={isHi ? highlightRow : undefined}
-                      style={{ opacity: faded ? 0.7 : 1, background: isHi ? "oklch(97% 0.035 175)" : undefined, transition: "background .4s", boxShadow: isHi ? "inset 3px 0 0 var(--pal-primary)" : undefined }}>
+                      style={{ opacity: faded ? 0.7 : 1, background: isHi ? "light-dark(oklch(97% 0.035 175), oklch(28% 0.035 175))" : undefined, transition: "background .4s", boxShadow: isHi ? "inset 3px 0 0 var(--pal-primary)" : undefined }}>
                     <td style={{ ...td, position: "sticky", left: 0, background: stickyBg, zIndex: 2, width: STATUS_COL_W, minWidth: STATUS_COL_W }}>
                       {canEdit ? (
                         <select value={s.enrollment_status} onChange={e => setStatus(s, e.target.value)}
@@ -864,8 +864,8 @@ export function AccountingTuitionTracking({ readOnly = false }: { readOnly?: boo
                           })()}
                           {badge && (() => {
                             const soft = s.alert === "retard"
-                              ? { bg: "oklch(95.5% 0.03 25)", fg: "oklch(50% 0.16 25)", bd: "oklch(88% 0.06 25)" }
-                              : { bg: "oklch(96% 0.035 80)", fg: "oklch(52% 0.11 70)", bd: "oklch(88% 0.06 80)" };
+                              ? { bg: "light-dark(oklch(95.5% 0.03 25), oklch(27% 0.03 25))", fg: "light-dark(oklch(50% 0.16 25), oklch(80% 0.12 25))", bd: "light-dark(oklch(88% 0.06 25), oklch(32% 0.06 25))" }
+                              : { bg: "light-dark(oklch(96% 0.035 80), oklch(28% 0.035 80))", fg: "light-dark(oklch(52% 0.11 70), oklch(79% 0.11 70))", bd: "light-dark(oklch(88% 0.06 80), oklch(32% 0.06 80))" };
                             return (
                               <span
                                 style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", borderRadius: 999, background: soft.bg, color: soft.fg, border: `1px solid ${soft.bd}`, fontSize: 10.5, fontWeight: 700, whiteSpace: "nowrap" }}
@@ -896,7 +896,7 @@ export function AccountingTuitionTracking({ readOnly = false }: { readOnly?: boo
                       {num((pendingPlans[s.student_id]?.monthly_fee ?? s.monthly_fee) * matrix.installments_count)}
                     </td>
                     <td style={{ ...tdNum, fontWeight: 700 }}>{num(s.total_paye)}</td>
-                    <td style={{ ...tdNum, fontWeight: s.reste > 0 && !faded ? 700 : 400, color: faded ? PAL.muted : s.reste > 0 ? "oklch(50% 0.18 25)" : s.reste < 0 ? "oklch(48% 0.13 155)" : PAL.muted }}
+                    <td style={{ ...tdNum, fontWeight: s.reste > 0 && !faded ? 700 : 400, color: faded ? PAL.muted : s.reste > 0 ? "light-dark(oklch(50% 0.18 25), oklch(80% 0.12 25))" : s.reste < 0 ? "light-dark(oklch(48% 0.13 155), oklch(81% 0.12 155))" : PAL.muted }}
                         title={faded ? undefined : s.reste > 0 ? `Reste à percevoir : ${fmtMAD(s.reste)}` : s.reste < 0 ? `Trop-perçu (crédit) : ${fmtMAD(-s.reste)}` : "Soldé"}>{num(s.reste)}</td>
                     {matrix.months.map(m => {
                       const cell = s.month_detail?.[m.key];
@@ -940,10 +940,10 @@ export function AccountingTuitionTracking({ readOnly = false }: { readOnly?: boo
                             <div style={{ marginTop: 2, fontSize: 9.5, fontWeight: 700, letterSpacing: ".02em", color: LATE_TEXT }} title={`Réglé en retard de ${cell!.late_days} j (échéance le ${fmtDay(cell!.deadline)})`}>retard {cell!.late_days} j</div>
                           )}
                           {missing > 0 && tone !== "orange" && (
-                            <div style={{ display: "inline-block", marginTop: 3, padding: "1px 6px", borderRadius: 6, background: "oklch(100% 0 0 / .75)", border: "1px solid oklch(72% 0.16 25)", fontSize: 10, fontWeight: 800, color: "oklch(48% 0.18 25)" }} title={`Manque d'argent : il manque ${num(missing)} MAD à ce jour (cumul reporté)`}>−{num(missing)}</div>
+                            <div style={{ display: "inline-block", marginTop: 3, padding: "1px 6px", borderRadius: 6, background: "oklch(100% 0 0 / .75)", border: "1px solid oklch(72% 0.16 25)", fontSize: 10, fontWeight: 800, color: "light-dark(oklch(48% 0.18 25), oklch(81% 0.12 25))" }} title={`Manque d'argent : il manque ${num(missing)} MAD à ce jour (cumul reporté)`}>−{num(missing)}</div>
                           )}
                           {missing === 0 && credit > 0 && (
-                            <div style={{ display: "inline-block", marginTop: 3, padding: "1px 6px", borderRadius: 6, background: "oklch(100% 0 0 / .75)", border: "1px solid oklch(75% 0.13 155)", fontSize: 10, fontWeight: 800, color: "oklch(45% 0.13 155)" }} title={`Avance de ${num(credit)} MAD (trop-perçu reporté sur les mois suivants)`}>+{num(credit)}</div>
+                            <div style={{ display: "inline-block", marginTop: 3, padding: "1px 6px", borderRadius: 6, background: "oklch(100% 0 0 / .75)", border: "1px solid oklch(75% 0.13 155)", fontSize: 10, fontWeight: 800, color: "light-dark(oklch(45% 0.13 155), oklch(82% 0.12 155))" }} title={`Avance de ${num(credit)} MAD (trop-perçu reporté sur les mois suivants)`}>+{num(credit)}</div>
                           )}
                         </td>
                       );
@@ -963,7 +963,7 @@ export function AccountingTuitionTracking({ readOnly = false }: { readOnly?: boo
                               width: 190, padding: "6px 9px",
                               border: `1px solid ${changed ? "var(--pal-primary)" : PAL.line}`,
                               borderRadius: 8, fontFamily: sans, fontSize: 12.5, color: PAL.ink,
-                              background: changed ? "oklch(98% 0.03 85)" : PAL.paper, outline: "none",
+                              background: changed ? "light-dark(oklch(98% 0.03 85), oklch(28% 0.03 85))" : PAL.paper, outline: "none",
                             }}
                           />
                         );

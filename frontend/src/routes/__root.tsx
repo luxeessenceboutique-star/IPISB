@@ -1,4 +1,6 @@
-import { Outlet, createRootRoute } from "@tanstack/react-router";
+import { Outlet, createRootRoute, useRouterState } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { applyTheme, readTheme } from "@/lib/theme";
 import { Toaster } from "@/components/ui/sonner";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { AuthProvider } from "@/lib/auth";
@@ -28,6 +30,16 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  // Mode sombre limité à l'espace connecté : hors /dashboard (connexion,
+  // redirections…), on revient toujours au thème clair.
+  const pathname = useRouterState({ select: s => s.location.pathname });
+  useEffect(() => {
+    if (pathname.startsWith("/dashboard")) applyTheme(readTheme());
+    else {
+      delete document.documentElement.dataset.theme;
+      document.documentElement.style.colorScheme = "";
+    }
+  }, [pathname]);
   return (
     <I18nProvider>
       <AuthProvider>

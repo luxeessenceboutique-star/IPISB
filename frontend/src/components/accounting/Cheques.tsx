@@ -8,7 +8,7 @@ import { useDeepLinkFocus } from "@/lib/deep-link";
 import { fmtMAD } from "./Overview";
 import { ExportMenu, type ExportPeriod } from "./ExportMenu";
 
-const PAL = { ink: "oklch(22% 0.025 175)", muted: "oklch(48% 0.02 180)", line: "oklch(88% 0.015 170)", paper: "oklch(99% 0.005 160)" };
+const PAL = { ink: "var(--pal-ink)", muted: "var(--pal-muted)", line: "var(--pal-line)", paper: "var(--pal-paper)" };
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 const mono = '"JetBrains Mono", ui-monospace, monospace';
 const titleFont = '"Plus Jakarta Sans", system-ui, sans-serif';
@@ -414,9 +414,9 @@ export function AccountingCheques() {
           <StatTile label="Reçus à encaisser" value={String(circulation("recu").count)} sub={fmtMAD(circulation("recu").amount)} />
         )}
         <StatTile label="Échéance dépassée" value={String(stats?.overdue.count ?? 0)}
-          sub={fmtMAD(stats?.overdue.amount ?? 0)} tone={stats?.overdue.count ? "oklch(55% 0.19 25)" : undefined} />
+          sub={fmtMAD(stats?.overdue.amount ?? 0)} tone={stats?.overdue.count ? "light-dark(oklch(55% 0.19 25), oklch(78% 0.12 25))" : undefined} />
         <StatTile label={isCheques ? "Impayés" : "Rejetés par la banque"} value={String(both("impaye").count)}
-          sub={fmtMAD(both("impaye").amount)} tone={both("impaye").count ? "oklch(55% 0.19 25)" : undefined} />
+          sub={fmtMAD(both("impaye").amount)} tone={both("impaye").count ? "light-dark(oklch(55% 0.19 25), oklch(78% 0.12 25))" : undefined} />
         <StatTile label={isCheques ? "Encaissés" : "Exécutés"} value={String(both("encaisse").count)}
           sub={`${fmtMAD(both("encaisse").amount)} · ${stats?.total ?? 0} au registre`} />
       </div>
@@ -460,14 +460,14 @@ export function AccountingCheques() {
           <thead>
             <tr>
               {["Réf.", "Nature", "Sens", "N° / réf.", "Émission", "Échéance", "Tiers", "Objet", "Montant", "Origine", "N° commande", "Statut", ""].map((h, i) => (
-                <th key={i} style={{ ...cell, ...labelStyle, borderBottom: `1px solid ${PAL.line}`, textAlign: i === 8 ? "right" : "left", background: "oklch(97% 0.008 170)" }}>{h}</th>
+                <th key={i} style={{ ...cell, ...labelStyle, borderBottom: `1px solid ${PAL.line}`, textAlign: i === 8 ? "right" : "left", background: "light-dark(oklch(97% 0.008 170), oklch(28% 0.008 170))" }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {data.items.map(c => (
               <tr key={c.id} ref={c.id === focusId ? attachFocus : undefined}
-                style={c.overdue ? { background: "oklch(97% 0.03 60)" } : undefined}>
+                style={c.overdue ? { background: "light-dark(oklch(97% 0.03 60), oklch(28% 0.03 60))" } : undefined}>
                 <td style={{ ...cell, fontFamily: mono, fontSize: 12 }}>{c.reference || "—"}</td>
                 <td style={cell}>
                   <span className={`chip-c ${c.mode === "cheque" ? "chip-c-blue" : "chip-c"}`}>{c.mode_label}</span>
@@ -479,7 +479,7 @@ export function AccountingCheques() {
                 <td style={cell}>{fmtDate(c.issue_date)}</td>
                 <td style={cell}>
                   {fmtDate(c.due_date)}
-                  {c.overdue && <AlertTriangle size={13} style={{ marginLeft: 6, verticalAlign: "-2px", color: "oklch(55% 0.19 25)" }} />}
+                  {c.overdue && <AlertTriangle size={13} style={{ marginLeft: 6, verticalAlign: "-2px", color: "light-dark(oklch(55% 0.19 25), oklch(78% 0.12 25))" }} />}
                 </td>
                 <td style={{ ...cell, whiteSpace: "normal", maxWidth: 190 }}>{c.counterparty || "—"}</td>
                 <td style={{ ...cell, whiteSpace: "normal", maxWidth: 230, color: PAL.muted }}>{c.label || "—"}</td>
@@ -504,7 +504,7 @@ export function AccountingCheques() {
                         return (
                           <button key={a.status} type="button" title={a.label}
                             onClick={() => setTransition({ cheque: c, target: a.status, label: a.label })}
-                            style={{ border: "none", background: "transparent", cursor: "pointer", color: a.status === "impaye" || a.status === "annule" ? "oklch(55% 0.19 25)" : PAL.muted, padding: 4 }}>
+                            style={{ border: "none", background: "transparent", cursor: "pointer", color: a.status === "impaye" || a.status === "annule" ? "light-dark(oklch(55% 0.19 25), oklch(78% 0.12 25))" : PAL.muted, padding: 4 }}>
                             <Icon size={15} />
                           </button>
                         );
@@ -515,7 +515,7 @@ export function AccountingCheques() {
                       </button>
                       {c.source_type === "manual" && (
                         <button type="button" title="Supprimer" onClick={() => void remove(c)}
-                          style={{ border: "none", background: "transparent", cursor: "pointer", color: "oklch(55% 0.19 25)", padding: 4 }}>
+                          style={{ border: "none", background: "transparent", cursor: "pointer", color: "light-dark(oklch(55% 0.19 25), oklch(78% 0.12 25))", padding: 4 }}>
                           <Trash2 size={14} />
                         </button>
                       )}
@@ -530,7 +530,7 @@ export function AccountingCheques() {
           <EmptyHint icon={<AlertTriangle size={28} strokeWidth={1.7} />}
             text={<>Registre indisponible : {error}{" "}
               <button type="button" onClick={() => void load()}
-                style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer", font: "inherit", color: "oklch(48% 0.09 180)", textDecoration: "underline" }}>
+                style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer", font: "inherit", color: "light-dark(oklch(48% 0.09 180), oklch(81% 0.09 180))", textDecoration: "underline" }}>
                 Réessayer
               </button>
             </>} />
@@ -541,7 +541,7 @@ export function AccountingCheques() {
               <>
                 Aucune pièce ne correspond à ce filtre — cet onglet en compte {stats!.total}.{" "}
                 <button type="button" onClick={resetFilters}
-                  style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer", font: "inherit", color: "oklch(48% 0.09 180)", textDecoration: "underline" }}>
+                  style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer", font: "inherit", color: "light-dark(oklch(48% 0.09 180), oklch(81% 0.09 180))", textDecoration: "underline" }}>
                   Voir tout l'onglet
                 </button>
               </>

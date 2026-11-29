@@ -18,18 +18,23 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useBreakpoint } from "@/lib/useBreakpoint";
+import { useDashboardTheme } from "@/lib/theme";
 
 const PAL = {
-  ink:     "oklch(22% 0.025 175)",
-  cream:   "oklch(97% 0.012 90)",
+  ink:     "var(--pal-ink)",
+  cream:   "var(--pal-cream)",
 };
 
 const SB_DEFAULT = 248, SB_MIN = 200, SB_MAX = 420, SB_COLLAPSE_AT = 150;
 
 export const Route = createFileRoute("/dashboard")({
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const { data } = await supabase.auth.getSession();
-    if (!data.session) throw redirect({ to: "/auth" });
+    if (!data.session) {
+      // Après connexion, revenir sur la page demandée (pas l'accueil).
+      try { sessionStorage.setItem("ipisb-after-login", location.href); } catch { /* ignore */ }
+      throw redirect({ to: "/auth" });
+    }
     // Plateforme administrative réservée au personnel : un compte qui n'a que
     // le rôle stagiaire relève de la plateforme pédagogique.
     const { data: rows } = await supabase
@@ -49,6 +54,7 @@ function DashboardLayout() {
   // second Copilote à l'intérieur.
   const embedded = typeof window !== "undefined" && window.self !== window.top;
   const { user, roles, signOut } = useAuth();
+  useDashboardTheme();
   const { t, lang } = useI18n();
   const { isTablet } = useBreakpoint();
   const navigate = useNavigate();
@@ -276,7 +282,7 @@ function DashboardLayout() {
   if (isTablet) {
     return (
       <BreadcrumbLabelProvider>
-        <div style={{ width: "100%", minHeight: "100vh", background: PAL.cream }}>
+        <div style={{ width: "100%", minHeight: "100vh", background: "var(--pal-cream)" }}>
           {/* Top bar */}
           <header style={{
             position: "sticky", top: 0, zIndex: 30,
@@ -287,7 +293,7 @@ function DashboardLayout() {
             <button onClick={() => setDrawerOpen(true)} aria-label="Menu" style={{
               display: "flex", flexDirection: "column", gap: 4, background: "none", border: 0, cursor: "pointer", padding: 6,
             }}>
-              {[0,1,2].map(i => <span key={i} style={{ width: 22, height: 2, background: PAL.ink, borderRadius: 2, display: "block" }} />)}
+              {[0,1,2].map(i => <span key={i} style={{ width: 22, height: 2, background: "var(--pal-ink)", borderRadius: 2, display: "block" }} />)}
             </button>
             <Link to="/dashboard" style={{ textDecoration: "none" }}><Wordmark size={26} /></Link>
             <Link to="/dashboard/profile" aria-label={t("dash.profile")} style={{ textDecoration: "none" }}>
@@ -342,7 +348,7 @@ function DashboardLayout() {
   // ── Desktop layout ────────────────────────────────────────────────
   return (
     <BreadcrumbLabelProvider>
-      <div style={{ width: "100%", height: "100vh", overflow: "hidden", display: "grid", gridTemplateColumns: `${railCollapsed ? 84 : sbWidth}px minmax(0, 1fr)`, transition: resizing ? "none" : "grid-template-columns .5s cubic-bezier(.2,.8,.2,1)", background: PAL.cream }}>
+      <div style={{ width: "100%", height: "100vh", overflow: "hidden", display: "grid", gridTemplateColumns: `${railCollapsed ? 84 : sbWidth}px minmax(0, 1fr)`, transition: resizing ? "none" : "grid-template-columns .5s cubic-bezier(.2,.8,.2,1)", background: "var(--pal-cream)" }}>
         <div style={{ position: "relative", minHeight: 0, display: "grid" }}>
           {sidebarNode()}
           <div

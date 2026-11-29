@@ -64,15 +64,15 @@ const CHANNEL_STYLE: Record<Channel, string> = {
 };
 
 const PAL = {
-  ink:     "oklch(22% 0.025 175)",
-  text:    "oklch(34% 0.03 180)",
-  muted:   "oklch(48% 0.02 180)",
-  primary: "oklch(48% 0.085 175)",
-  line:    "oklch(88% 0.015 170)",
-  paper:   "oklch(99% 0.005 160)",
-  pale:    "oklch(94% 0.025 165)",
-  cream:   "oklch(97% 0.012 90)",
-  success: "oklch(55% 0.14 145)",
+  ink:     "var(--pal-ink)",
+  text:    "var(--pal-text)",
+  muted:   "var(--pal-muted)",
+  primary: "var(--pal-primary)",
+  line:    "var(--pal-line)",
+  paper:   "var(--pal-paper)",
+  pale:    "var(--pal-pale)",
+  cream:   "var(--pal-cream)",
+  success: "light-dark(oklch(55% 0.14 145), oklch(78% 0.12 145))",
 };
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 
@@ -407,9 +407,9 @@ function UsersPage() {
           const L = (fr: string, ar: string, en: string) => lang === "fr" ? fr : lang === "ar" ? ar : en;
           const stats: { key: AppRole | "all"; l: string; v: number; icon: typeof Users; tone: string }[] = [
             { key: "all", l: L("Comptes", "الحسابات", "Accounts"), v: rows.length, icon: Users, tone: "var(--pal-primary)" },
-            { key: "rh", l: L("Ressources humaines", "الموارد البشرية", "Human resources"), v: rows.filter(r => r.roles.includes("rh") || r.roles.includes("assistant_rh")).length, icon: UserCog, tone: "oklch(58% 0.12 245)" },
+            { key: "rh", l: L("Ressources humaines", "الموارد البشرية", "Human resources"), v: rows.filter(r => r.roles.includes("rh") || r.roles.includes("assistant_rh")).length, icon: UserCog, tone: "light-dark(oklch(58% 0.12 245), oklch(78% 0.12 245))" },
             { key: "professor", l: L("Professeurs", "الأساتذة", "Professors"), v: rows.filter(r => r.roles.includes("professor")).length, icon: BookOpen, tone: "oklch(62% 0.13 75)" },
-            { key: "admin", l: L("Administrateurs", "المشرفون", "Admins"), v: rows.filter(r => r.roles.includes("admin")).length, icon: ShieldCheck, tone: "oklch(48% 0.085 175)" },
+            { key: "admin", l: L("Administrateurs", "المشرفون", "Admins"), v: rows.filter(r => r.roles.includes("admin")).length, icon: ShieldCheck, tone: "var(--pal-primary)" },
           ];
           const total = Math.max(1, rows.length);
           const chanCount = (ch: Channel) => rows.filter(r => channelFor(r.roles) === ch).length;

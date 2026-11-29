@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Wordmark } from "@/components/Wordmark";
 import emblem from "@/assets/ipisb-emblem.png";
 import { Eye, EyeOff } from "lucide-react";
@@ -9,17 +9,17 @@ import { useBreakpoint } from "@/lib/useBreakpoint";
 import { toast } from "sonner";
 
 const PAL = {
-  ink:     "oklch(22% 0.025 175)",
-  ink2:    "oklch(28% 0.04 175)",
-  text:    "oklch(34% 0.03 180)",
-  muted:   "oklch(48% 0.02 180)",
-  primary: "oklch(48% 0.085 175)",
-  mid:     "oklch(62% 0.085 170)",
-  soft:    "oklch(82% 0.045 165)",
-  pale:    "oklch(94% 0.025 165)",
-  cream:   "oklch(97% 0.012 90)",
-  paper:   "oklch(99% 0.005 160)",
-  line:    "oklch(88% 0.015 170)",
+  ink:     "var(--pal-ink)",
+  ink2:    "var(--pal-ink2)",
+  text:    "var(--pal-text)",
+  muted:   "var(--pal-muted)",
+  primary: "var(--pal-primary)",
+  mid:     "var(--pal-mid)",
+  soft:    "var(--pal-soft)",
+  pale:    "var(--pal-pale)",
+  cream:   "var(--pal-cream)",
+  paper:   "var(--pal-paper)",
+  line:    "var(--pal-line)",
 };
 const serif = '"Plus Jakarta Sans", system-ui, sans-serif';
 const sans  = '"Plus Jakarta Sans", system-ui, sans-serif';
@@ -96,14 +96,28 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [showPw, setShowPw] = useState(false);
 
-  useEffect(() => { if (user) navigate({ to: "/dashboard" }); }, [user, navigate]);
+  // Retour sur la page demandée avant la redirection vers la connexion.
+  const wentAfterLogin = useRef(false);
+  function goAfterLogin() {
+    if (wentAfterLogin.current) return;
+    wentAfterLogin.current = true;
+    let target = "/dashboard";
+    try {
+      const saved = sessionStorage.getItem("ipisb-after-login");
+      sessionStorage.removeItem("ipisb-after-login");
+      if (saved && saved.startsWith("/dashboard")) target = saved;
+    } catch { /* ignore */ }
+    navigate({ href: target });
+  }
+
+  useEffect(() => { if (user) goAfterLogin(); }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     try {
       await signIn(email, password);
-      navigate({ to: "/dashboard" });
+      goAfterLogin();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("auth.error"));
     } finally {

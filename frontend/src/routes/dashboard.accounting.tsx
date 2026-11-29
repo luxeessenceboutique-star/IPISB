@@ -23,6 +23,7 @@ import { AccountingPayments } from "@/components/accounting/Payments";
 import { AccountingInventory } from "@/components/accounting/Inventory";
 import { AccountingLocaux } from "@/components/accounting/Locaux";
 import { AccountingTuitionTracking } from "@/components/accounting/TuitionTracking";
+import { useUrlTab } from "@/lib/useUrlTab";
 
 export const Route = createFileRoute("/dashboard/accounting")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -109,6 +110,7 @@ function AccountingPage() {
   // Les sous-liens de la barre latérale (Comptabilité) pointent tous vers cette
   // même route avec un ?tab= différent — sans remount, donc on resynchronise.
   useEffect(() => { if (searchTab) setTab(searchTab as Tab); }, [searchTab]);
+  useUrlTab(tab); // F5 → reste sur le même onglet
 
   function togglePreview() {
     setPreviewAccountant(prev => {

@@ -6,15 +6,15 @@ import { CommandPalette } from "@/components/dashboard/CommandPalette";
 import { useI18n } from "@/lib/i18n";
 
 const PAL = {
-  ink:      "oklch(22% 0.025 175)",
-  muted:    "oklch(48% 0.02 180)",
-  cream:    "oklch(97% 0.012 90)",
-  paper:    "oklch(99% 0.005 160)",
+  ink:      "var(--pal-ink)",
+  muted:    "var(--pal-muted)",
+  cream:    "var(--pal-cream)",
+  paper:    "var(--pal-paper)",
   danger:   "oklch(64% 0.18 25)",
-  pale:     "oklch(94% 0.025 165)",
-  primaryDeep: "oklch(38% 0.07 175)",
-  line:     "oklch(88% 0.015 170)",
-  lineSoft: "oklch(92% 0.012 170)",
+  pale:     "var(--pal-pale)",
+  primaryDeep: "var(--pal-primary-deep)",
+  line:     "var(--pal-line)",
+  lineSoft: "var(--pal-line-soft)",
 };
 
 export function DashboardHeader({ unread }: { unread: number }) {

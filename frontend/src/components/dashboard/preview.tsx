@@ -8,11 +8,11 @@ import { useEffect, useRef, useState } from "react";
 import { Download, ExternalLink, FileText, Loader2, X } from "lucide-react";
 
 const PAL = {
-  ink:     "oklch(22% 0.025 175)",
-  muted:   "oklch(48% 0.02 180)",
-  primary: "oklch(48% 0.085 175)",
-  line:    "oklch(88% 0.015 170)",
-  paper:   "oklch(99% 0.005 160)",
+  ink:     "var(--pal-ink)",
+  muted:   "var(--pal-muted)",
+  primary: "var(--pal-primary)",
+  line:    "var(--pal-line)",
+  paper:   "var(--pal-paper)",
 };
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 
@@ -80,7 +80,7 @@ function DocxView({ url }: { url: string }) {
   }, [url]);
 
   return (
-    <div style={{ flex: 1, overflow: "auto", background: "oklch(93% 0.008 180)", padding: 16 }}>
+    <div style={{ flex: 1, overflow: "auto", background: "light-dark(oklch(93% 0.008 180), oklch(26% 0.008 180))", padding: 16 }}>
       {state === "loading" && (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "48px 0", fontFamily: sans, fontSize: 13, color: PAL.muted }}>
           <Loader2 size={15} strokeWidth={1.7} className="animate-spin" />
@@ -128,7 +128,7 @@ export function PreviewModal({ preview, onClose }: { preview: Preview; onClose: 
         ) : isDocx ? (
           <DocxView url={preview.url} />
         ) : isImage ? (
-          <div style={{ background: "oklch(93% 0.008 180)", padding: 16, display: "flex", justifyContent: "center" }}>
+          <div style={{ background: "light-dark(oklch(93% 0.008 180), oklch(26% 0.008 180))", padding: 16, display: "flex", justifyContent: "center" }}>
             <img src={preview.url} alt={preview.title} style={{ maxWidth: "100%", maxHeight: "72vh", objectFit: "contain", borderRadius: 8 }} />
           </div>
         ) : (

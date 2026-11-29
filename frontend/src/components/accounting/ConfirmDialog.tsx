@@ -15,8 +15,8 @@ const mono = '"JetBrains Mono", ui-monospace, monospace';
 type Tone = "danger" | "primary";
 
 const TONES: Record<Tone, { ring: string; tint: string; Icon: typeof AlertTriangle; btn: string }> = {
-  danger:  { ring: "oklch(58% 0.19 25)",  tint: "oklch(96% 0.04 25)",  Icon: Trash2,     btn: "btn-c btn-c-danger"  },
-  primary: { ring: "var(--pal-primary)",  tint: "oklch(96% 0.03 180)", Icon: HelpCircle, btn: "btn-c btn-c-primary" },
+  danger:  { ring: "light-dark(oklch(58% 0.19 25), oklch(78% 0.12 25))",  tint: "light-dark(oklch(96% 0.04 25), oklch(28% 0.04 25))",  Icon: Trash2,     btn: "btn-c btn-c-danger"  },
+  primary: { ring: "var(--pal-primary)",  tint: "light-dark(oklch(96% 0.03 180), oklch(28% 0.03 180))", Icon: HelpCircle, btn: "btn-c btn-c-primary" },
 };
 
 export function ConfirmDialog({

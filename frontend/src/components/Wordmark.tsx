@@ -7,8 +7,8 @@ interface WordmarkProps {
 }
 
 export function Wordmark({ size = 36, dark = false, showText = true }: WordmarkProps) {
-  const inkColor = dark ? "oklch(99% 0.005 160)" : "oklch(22% 0.025 175)";
-  const subColor = dark ? "oklch(82% 0.045 165)" : "oklch(48% 0.085 175)";
+  const inkColor = dark ? "var(--pal-paper)" : "var(--pal-ink)";
+  const subColor = dark ? "var(--pal-soft)" : "var(--pal-primary)";
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
       <Logo size={size} mono={dark} onDark={dark} />

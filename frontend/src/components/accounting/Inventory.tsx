@@ -12,10 +12,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { type Local, FLOOR_OPTIONS, FLOOR_LABEL, groupByFloor } from "./Locaux";
 
 const PAL = {
-  ink: "oklch(22% 0.025 175)",
-  muted: "oklch(48% 0.02 180)",
-  line: "oklch(88% 0.015 170)",
-  paper: "oklch(99% 0.005 160)",
+  ink: "var(--pal-ink)",
+  muted: "var(--pal-muted)",
+  line: "var(--pal-line)",
+  paper: "var(--pal-paper)",
   pale: "var(--pal-pale)",
   primary: "var(--pal-primary)",
 };
@@ -816,7 +816,7 @@ function DetailsPanel({ item, wide, locaux, reloadLocaux, onClose, onEdit, onCha
   );
 }
 
-const th: React.CSSProperties = { padding: "9px 12px", borderBottom: `1px solid ${PAL.line}`, fontFamily: sans, fontSize: 10.5, fontWeight: 700, letterSpacing: ".05em", textTransform: "uppercase", color: PAL.muted, background: "oklch(97% 0.008 170)", whiteSpace: "nowrap", cursor: "default", userSelect: "none" };
+const th: React.CSSProperties = { padding: "9px 12px", borderBottom: `1px solid ${PAL.line}`, fontFamily: sans, fontSize: 10.5, fontWeight: 700, letterSpacing: ".05em", textTransform: "uppercase", color: PAL.muted, background: "light-dark(oklch(97% 0.008 170), oklch(28% 0.008 170))", whiteSpace: "nowrap", cursor: "default", userSelect: "none" };
 const td: React.CSSProperties = { padding: "9px 12px", borderBottom: `1px solid ${PAL.line}`, fontSize: 12.5, color: PAL.ink, whiteSpace: "nowrap", verticalAlign: "middle" };
 const filterInput: React.CSSProperties = { width: "100%", padding: "4px 6px", border: `1px solid ${PAL.line}`, borderRadius: 5, fontSize: 11.5, fontFamily: sans, background: PAL.paper, outline: "none", boxSizing: "border-box" };
 
@@ -918,9 +918,9 @@ function InventoryTable({ rows, loading, onOpen }: { rows: TableRow[]; loading: 
                 <td style={{ ...td, textAlign: "right", fontFamily: mono, fontWeight: 700 }}>{num(r.quantity)}</td>
                 <td style={{ ...td, textAlign: "right", fontFamily: mono }}>{r.prix_unitaire_ttc != null ? fmtMAD(r.prix_unitaire_ttc) : "—"}</td>
                 <td style={{ ...td, textAlign: "right", fontFamily: mono, fontWeight: 600 }}>{r.prix_total_stock != null ? fmtMAD(r.prix_total_stock) : "—"}</td>
-                <td style={{ ...td, textAlign: "right", fontFamily: mono, color: "oklch(45% 0.1 155)" }}>{num(r.total_entree)}</td>
+                <td style={{ ...td, textAlign: "right", fontFamily: mono, color: "light-dark(oklch(45% 0.1 155), oklch(82% 0.1 155))" }}>{num(r.total_entree)}</td>
                 <td style={{ ...td, whiteSpace: "normal", maxWidth: 180, color: PAL.muted }}>{r.beneficiaries.length ? r.beneficiaries.join(", ") : "—"}</td>
-                <td style={{ ...td, textAlign: "right", fontFamily: mono, color: "oklch(52% 0.16 25)" }}>{num(r.total_sortie)}</td>
+                <td style={{ ...td, textAlign: "right", fontFamily: mono, color: "light-dark(oklch(52% 0.16 25), oklch(79% 0.12 25))" }}>{num(r.total_sortie)}</td>
                 <td style={{ ...td, whiteSpace: "normal", maxWidth: 240 }}>
                   {r.allocations.length
                     ? r.allocations.map((a, i) => <span key={i} className="chip-c" style={{ fontSize: 10.5, marginRight: 4, display: "inline-block" }}>{a.location}: {num(a.quantity)}</span>)
@@ -1044,7 +1044,7 @@ export function AccountingInventory() {
       {categoriesModal && <CategoriesManagerModal onClose={() => setCategoriesModal(false)} onChanged={loadCategories} />}
 
       {alerts.length > 0 && (
-        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", background: "oklch(95% 0.02 30)", border: "1px solid oklch(85% 0.05 35)", borderRadius: 10, marginBottom: 16, color: "oklch(35% 0.05 35)", fontSize: 13 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", background: "light-dark(oklch(95% 0.02 30), oklch(27% 0.02 30))", border: "1px solid oklch(85% 0.05 35)", borderRadius: 10, marginBottom: 16, color: "light-dark(oklch(35% 0.05 35), oklch(86% 0.05 35))", fontSize: 13 }}>
           <AlertTriangle size={18} />
           <div>
             <strong>Alerte stock critique :</strong> {alerts.length} article{alerts.length > 1 ? "s" : ""} sous le seuil d'alerte ({alerts.map(a => a.name).join(", ")}).

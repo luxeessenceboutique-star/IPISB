@@ -8,7 +8,7 @@ import { SectionLabel, EmptyHint } from "@/components/dashboard/ui";
 import { fmtMAD } from "./Overview";
 
 const PAL = {
-  ink: "oklch(22% 0.025 175)", muted: "oklch(48% 0.02 180)", line: "oklch(88% 0.015 170)", paper: "oklch(99% 0.005 160)",
+  ink: "var(--pal-ink)", muted: "var(--pal-muted)", line: "var(--pal-line)", paper: "var(--pal-paper)",
 };
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:9000";
@@ -425,7 +425,7 @@ function DetailPanel({ purchase, onClose, onChanged }: { purchase: Purchase; onC
           </div>
 
           {recForm.quality_status !== "conforme" && (
-            <div style={{ fontSize: 11, color: "oklch(50% 0.1 70)", marginBottom: 8, lineHeight: 1.4 }}>
+            <div style={{ fontSize: 11, color: "light-dark(oklch(50% 0.1 70), oklch(80% 0.1 70))", marginBottom: 8, lineHeight: 1.4 }}>
               ⚠ Anomalie qualité : cette réception restera <strong>en attente de validation</strong> — aucun article
               ne sera ajouté au stock tant qu'un admin ne l'aura pas acceptée ou rejetée (motif obligatoire).
             </div>

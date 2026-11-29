@@ -6,9 +6,9 @@ import { useAuth } from "@/lib/auth";
 import { useDeepLinkFocus } from "@/lib/deep-link";
 
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
-const PAL_LINE = "oklch(88% 0.015 170)";
-const PAL_PAPER = "oklch(99% 0.005 160)";
-const PAL_MUTED = "oklch(48% 0.02 180)";
+const PAL_LINE = "var(--pal-line)";
+const PAL_PAPER = "var(--pal-paper)";
+const PAL_MUTED = "var(--pal-muted)";
 const filterFieldStyle = { padding: "8px 10px", border: `1px solid ${PAL_LINE}`, borderRadius: 8, fontFamily: sans, fontSize: 13, background: PAL_PAPER, outline: "none", boxSizing: "border-box" as const };
 const filterLabelStyle = { fontFamily: sans, fontSize: 10.5, fontWeight: 600, color: PAL_MUTED, letterSpacing: ".05em", textTransform: "uppercase" as const, marginBottom: 4, display: "block" };
 
@@ -301,8 +301,8 @@ export function AccountingValidations({ onNavigate }: { onNavigate?: (tab: strin
                       </div>
                       <div style={{ marginTop: 8, fontSize: 11.5, color: "var(--pal-muted)" }}>
                         Saisi par <strong>{it.created_by_name}</strong> · {fmtDate(it.created_at)}
-                        {blockedCreator && <> · <span style={{ color: "oklch(58% 0.19 25)", fontWeight: 600 }}>votre saisie — un autre administrateur doit la valider</span></>}
-                        {blockedFirstApprover && <> · <span style={{ color: "oklch(58% 0.19 25)", fontWeight: 600 }}>vous avez déjà validé — en attente d'un second administrateur</span></>}
+                        {blockedCreator && <> · <span style={{ color: "light-dark(oklch(58% 0.19 25), oklch(78% 0.12 25))", fontWeight: 600 }}>votre saisie — un autre administrateur doit la valider</span></>}
+                        {blockedFirstApprover && <> · <span style={{ color: "light-dark(oklch(58% 0.19 25), oklch(78% 0.12 25))", fontWeight: 600 }}>vous avez déjà validé — en attente d'un second administrateur</span></>}
                         {awaitingSecond && <> · <span style={{ color: "var(--pal-primary)", fontWeight: 600 }}>1ère validation obtenue — votre validation finalisera le paiement</span></>}
                       </div>
                       {rejecting === k && (

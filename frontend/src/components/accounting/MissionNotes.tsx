@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { useDeepLinkFocus } from "@/lib/deep-link";
 import { fmtMAD } from "./Overview";
 
-const PAL = { ink: "oklch(22% 0.025 175)", muted: "oklch(48% 0.02 180)", line: "oklch(88% 0.015 170)", paper: "oklch(99% 0.005 160)" };
+const PAL = { ink: "var(--pal-ink)", muted: "var(--pal-muted)", line: "var(--pal-line)", paper: "var(--pal-paper)" };
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 const mono = '"JetBrains Mono", ui-monospace, monospace';
 const titleFont = '"Plus Jakarta Sans", system-ui, sans-serif';
@@ -351,7 +351,7 @@ function NoteModal({ note, onClose, onSaved }: { note: Note | null; onClose: () 
             {MISSION_CATALOG.flatMap(group => group.articles.map((a, ai) => (
               <tr key={a.key}>
                 {ai === 0 && (
-                  <td rowSpan={group.articles.length} style={{ ...tdBase, padding: "8px 10px", fontWeight: 700, color: "var(--pal-primary)", verticalAlign: "middle", background: "oklch(97% 0.01 175)" }}>{group.theme}</td>
+                  <td rowSpan={group.articles.length} style={{ ...tdBase, padding: "8px 10px", fontWeight: 700, color: "var(--pal-primary)", verticalAlign: "middle", background: "light-dark(oklch(97% 0.01 175), oklch(28% 0.01 175))" }}>{group.theme}</td>
                 )}
                 <td style={{ ...tdBase, padding: "6px 10px" }}>{a.label}</td>
                 {days.map((_, di) => (

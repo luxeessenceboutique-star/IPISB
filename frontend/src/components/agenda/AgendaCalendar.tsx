@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { ChevronLeft, ChevronRight, X, Inbox, UserCog, Wallet, ListChecks, Users } from "lucide-react";
 
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
-const PAL = { ink: "oklch(22% 0.025 175)", muted: "oklch(48% 0.02 180)", line: "oklch(88% 0.015 170)", paper: "oklch(99% 0.005 160)" };
+const PAL = { ink: "var(--pal-ink)", muted: "var(--pal-muted)", line: "var(--pal-line)", paper: "var(--pal-paper)" };
 
 export type CalEvent = {
   id: string; kind: "task" | "leave" | "contract" | "probation" | "approval"; title: string;
@@ -37,14 +37,14 @@ const GROUPS: { key: Group; label: string; icon: typeof UserCog; chip: string }[
 ];
 
 function colorOf(ev: CalEvent): { bg: string; fg: string; dot: string } {
-  if (ev.kind === "approval") return { bg: "oklch(94% 0.04 195)", fg: "oklch(38% 0.08 195)", dot: "oklch(58% 0.12 195)" };
-  if (ev.kind === "leave") return { bg: "oklch(94% 0.04 250)", fg: "oklch(38% 0.1 250)", dot: "oklch(60% 0.15 250)" };
-  if (ev.kind === "contract") return { bg: "oklch(94% 0.04 310)", fg: "oklch(38% 0.1 310)", dot: "oklch(58% 0.15 310)" };
-  if (ev.kind === "probation") return { bg: "oklch(94% 0.05 50)", fg: "oklch(42% 0.1 50)", dot: "oklch(65% 0.16 50)" };
-  if (ev.status === "done" || ev.status === "cancelled") return { bg: "oklch(95% 0.005 170)", fg: "oklch(55% 0.01 180)", dot: "oklch(75% 0.01 180)" };
-  if (ev.priority === "urgent") return { bg: "oklch(94% 0.05 25)", fg: "oklch(42% 0.14 25)", dot: "oklch(60% 0.2 25)" };
-  if (ev.priority === "high") return { bg: "oklch(95% 0.05 80)", fg: "oklch(45% 0.1 70)", dot: "oklch(72% 0.15 80)" };
-  if (ev.priority === "low") return { bg: "oklch(95% 0.01 200)", fg: "oklch(42% 0.03 200)", dot: "oklch(70% 0.04 200)" };
+  if (ev.kind === "approval") return { bg: "light-dark(oklch(94% 0.04 195), oklch(26% 0.04 195))", fg: "light-dark(oklch(38% 0.08 195), oklch(85% 0.08 195))", dot: "light-dark(oklch(58% 0.12 195), oklch(78% 0.12 195))" };
+  if (ev.kind === "leave") return { bg: "light-dark(oklch(94% 0.04 250), oklch(26% 0.04 250))", fg: "light-dark(oklch(38% 0.1 250), oklch(85% 0.1 250))", dot: "oklch(60% 0.15 250)" };
+  if (ev.kind === "contract") return { bg: "light-dark(oklch(94% 0.04 310), oklch(26% 0.04 310))", fg: "light-dark(oklch(38% 0.1 310), oklch(85% 0.1 310))", dot: "light-dark(oklch(58% 0.15 310), oklch(78% 0.12 310))" };
+  if (ev.kind === "probation") return { bg: "light-dark(oklch(94% 0.05 50), oklch(26% 0.05 50))", fg: "light-dark(oklch(42% 0.1 50), oklch(83% 0.1 50))", dot: "oklch(65% 0.16 50)" };
+  if (ev.status === "done" || ev.status === "cancelled") return { bg: "light-dark(oklch(95% 0.005 170), oklch(27% 0.005 170))", fg: "light-dark(oklch(55% 0.01 180), oklch(78% 0.01 180))", dot: "oklch(75% 0.01 180)" };
+  if (ev.priority === "urgent") return { bg: "light-dark(oklch(94% 0.05 25), oklch(26% 0.05 25))", fg: "light-dark(oklch(42% 0.14 25), oklch(83% 0.12 25))", dot: "oklch(60% 0.2 25)" };
+  if (ev.priority === "high") return { bg: "light-dark(oklch(95% 0.05 80), oklch(27% 0.05 80))", fg: "light-dark(oklch(45% 0.1 70), oklch(82% 0.1 70))", dot: "oklch(72% 0.15 80)" };
+  if (ev.priority === "low") return { bg: "light-dark(oklch(95% 0.01 200), oklch(27% 0.01 200))", fg: "light-dark(oklch(42% 0.03 200), oklch(83% 0.03 200))", dot: "oklch(70% 0.04 200)" };
   return { bg: "var(--pal-pale)", fg: "var(--pal-primary-deep)", dot: "var(--pal-primary)" };
 }
 
@@ -246,7 +246,7 @@ export function AgendaCalendar({ onOpen }: { onOpen: (ev: CalEvent) => void }) {
           </div>
 
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", fontSize: 11, color: PAL.muted }}>
-            {[["Tâche", "var(--pal-primary)"], ["Urgente", "oklch(60% 0.2 25)"], ["Congé", "oklch(60% 0.15 250)"], ["Contrat", "oklch(58% 0.15 310)"], ["Essai", "oklch(65% 0.16 50)"], ["Compta", "oklch(58% 0.12 195)"]].map(([l, c]) => (
+            {[["Tâche", "var(--pal-primary)"], ["Urgente", "oklch(60% 0.2 25)"], ["Congé", "oklch(60% 0.15 250)"], ["Contrat", "light-dark(oklch(58% 0.15 310), oklch(78% 0.12 310))"], ["Essai", "oklch(65% 0.16 50)"], ["Compta", "light-dark(oklch(58% 0.12 195), oklch(78% 0.12 195))"]].map(([l, c]) => (
               <span key={l} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: 999, background: c }} />{l}</span>
             ))}
           </div>

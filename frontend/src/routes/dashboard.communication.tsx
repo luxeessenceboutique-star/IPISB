@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Plus, Trash2, Megaphone, X, Users, Send, MessageSquare, ShieldCheck, GraduationCap, BookOpen, ListChecks, ChevronRight } from "lucide-react";
 import { PageHead, SectionLabel, EmptyHint, SegTabs } from "@/components/dashboard/ui";
 import { useDeepLinkModal } from "@/lib/deep-link";
+import { useUrlTab } from "@/lib/useUrlTab";
 
 export const Route = createFileRoute("/dashboard/communication")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -19,11 +20,11 @@ export const Route = createFileRoute("/dashboard/communication")({
 });
 
 const PAL = {
-  ink:     "oklch(22% 0.025 175)",
-  muted:   "oklch(48% 0.02 180)",
-  primary: "oklch(48% 0.085 175)",
-  line:    "oklch(88% 0.015 170)",
-  paper:   "oklch(99% 0.005 160)",
+  ink:     "var(--pal-ink)",
+  muted:   "var(--pal-muted)",
+  primary: "var(--pal-primary)",
+  line:    "var(--pal-line)",
+  paper:   "var(--pal-paper)",
 };
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 
@@ -457,6 +458,7 @@ function CommunicationPage() {
     });
   }, []);
   useEffect(() => { if (searchTab) setTab(searchTab); }, [searchTab]);
+  useUrlTab(tab); // F5 → reste sur le même onglet
 
   const TABS: { key: "announcements" | "groups"; label: string; icon: typeof Megaphone }[] = [
     { key: "announcements", label: "Annonces", icon: Megaphone },

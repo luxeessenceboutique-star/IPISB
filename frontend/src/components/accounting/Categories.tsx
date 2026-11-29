@@ -5,9 +5,9 @@ import { Plus, Trash2, Tags, ChevronDown, ChevronUp, Pencil, Check, X, Package, 
 import { SectionLabel, EmptyHint } from "@/components/dashboard/ui";
 import { fmtMAD } from "./Overview";
 
-const PAL_LINE = "oklch(88% 0.015 170)";
-const PAL_PAPER = "oklch(99% 0.005 160)";
-const PAL_MUTED = "oklch(48% 0.02 180)";
+const PAL_LINE = "var(--pal-line)";
+const PAL_PAPER = "var(--pal-paper)";
+const PAL_MUTED = "var(--pal-muted)";
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 const mono = '"JetBrains Mono", ui-monospace, monospace';
 

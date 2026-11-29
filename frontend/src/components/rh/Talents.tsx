@@ -6,7 +6,7 @@ import { SectionLabel, EmptyHint } from "@/components/dashboard/ui";
 import type { Employee } from "./Employees";
 
 const PAL = {
-  ink: "oklch(22% 0.025 175)", muted: "oklch(48% 0.02 180)", line: "oklch(88% 0.015 170)", paper: "oklch(99% 0.005 160)",
+  ink: "var(--pal-ink)", muted: "var(--pal-muted)", line: "var(--pal-line)", paper: "var(--pal-paper)",
 };
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 const fieldStyle = { marginTop: 6, marginBottom: 12, width: "100%", padding: "8px 10px", border: `1px solid ${PAL.line}`, borderRadius: 8, fontFamily: sans, fontSize: 12.5, color: PAL.ink, background: PAL.paper, outline: "none", boxSizing: "border-box" as const };
@@ -18,7 +18,7 @@ const CATEGORY_LABEL: Record<string, string> = {
 };
 const CATEGORY_COLOR: Record<string, string> = {
   star: "oklch(75% 0.16 145)", solid: "oklch(78% 0.12 220)", potential: "oklch(80% 0.13 90)",
-  needs_improvement: "oklch(78% 0.13 30)", key_player: "oklch(88% 0.02 170)",
+  needs_improvement: "oklch(78% 0.13 30)", key_player: "light-dark(oklch(88% 0.02 170), oklch(32% 0.02 170))",
 };
 
 type TalentProfile = {
@@ -236,7 +236,7 @@ export function RhTalents() {
                 const inCell = profiles.filter(p => bucket(p.performance_score) === cell.row && bucket(p.potential_score) === cell.col);
                 return (
                   <div key={`${cell.row}-${cell.col}`} style={{ background: CATEGORY_COLOR[cell.category], borderRadius: 12, padding: 10, minHeight: 100 }}>
-                    <div style={{ fontSize: 10.5, fontWeight: 700, color: "oklch(25% 0.02 170)", marginBottom: 6, textTransform: "uppercase" as const, letterSpacing: ".05em" }}>
+                    <div style={{ fontSize: 10.5, fontWeight: 700, color: "light-dark(oklch(25% 0.02 170), oklch(90% 0.02 170))", marginBottom: 6, textTransform: "uppercase" as const, letterSpacing: ".05em" }}>
                       {CATEGORY_LABEL[cell.category]}
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>

@@ -1,6 +1,8 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronDown, ChevronLeft, LogOut, X, type LucideIcon } from "lucide-react";
+import { ChevronDown, ChevronLeft, LogOut, Moon, Sun, X, type LucideIcon } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 import { Wordmark } from "@/components/Wordmark";
 import { DashAvatar } from "@/components/dashboard/ui";
 import { CollapsibleSection } from "@/components/dashboard/CollapsibleSection";
@@ -158,7 +160,7 @@ export function DashboardSidebar({
   }
 
   return (
-    <aside style={{
+    <aside className="sb-aside" style={{
       position: "relative", overflow: "hidden",
       // Rail vert clair (identité santé) — dégradé doux, texte encre.
       background: "linear-gradient(180deg, oklch(96.5% 0.035 155) 0%, oklch(94% 0.045 158) 55%, oklch(92% 0.05 162) 100%)",
@@ -208,7 +210,7 @@ export function DashboardSidebar({
       )}
 
       {!collapsed && (
-        <span className="eyebrow" style={{ position: "relative", padding: "0 10px", fontSize: 9.5, color: "oklch(40% 0.05 165)" }}>{spaceLabel}</span>
+        <span className="eyebrow" style={{ position: "relative", padding: "0 10px", fontSize: 9.5, color: "light-dark(oklch(40% 0.05 165), oklch(84% 0.05 165))" }}>{spaceLabel}</span>
       )}
 
       <nav className="sb-nav-scroll" style={{ position: "relative", display: "flex", flexDirection: "column", gap: 3, flex: 1, minHeight: 0 }}>
@@ -216,7 +218,7 @@ export function DashboardSidebar({
       </nav>
 
       {/* user card */}
-      <div style={{ position: "relative", padding: 12, borderRadius: 18, background: "oklch(100% 0 0 / .72)", border: "1px solid oklch(100% 0 0 / .9)", boxShadow: "0 1px 2px oklch(0% 0 0 / .04), 0 8px 24px oklch(45% 0.08 160 / .1)", display: "flex", flexDirection: "column", gap: 10 }}>
+      <div className="sb-user" style={{ position: "relative", padding: 12, borderRadius: 18, background: "oklch(100% 0 0 / .72)", border: "1px solid oklch(100% 0 0 / .9)", boxShadow: "0 1px 2px oklch(0% 0 0 / .04), 0 8px 24px oklch(45% 0.08 160 / .1)", display: "flex", flexDirection: "column", gap: 10 }}>
         <Link to="/dashboard/profile" title={fullName} style={{ display: "flex", alignItems: "center", gap: collapsed ? 0 : 11, justifyContent: collapsed ? "center" : "flex-start", textDecoration: "none" }}>
           <span style={{ position: "relative", flexShrink: 0 }}>
             <DashAvatar name={fullName} size={collapsed ? 34 : 38} tone="accent" />
@@ -231,6 +233,7 @@ export function DashboardSidebar({
             </div>
           )}
         </Link>
+        <SidebarPrefs collapsed={collapsed} />
         <button onClick={onLogout} title={t("dash.logout")} className="u-ghost" style={{
           display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: 10, borderRadius: 12,
           border: "1px solid oklch(86% 0.045 160)", background: "transparent", color: "var(--pal-text)",
@@ -241,5 +244,32 @@ export function DashboardSidebar({
         </button>
       </div>
     </aside>
+  );
+}
+
+/** Langue (FR / EN / AR) + mode clair / sombre — tous deux mémorisés. */
+const LANGS = [
+  { code: "fr", label: "FR", title: "Français" },
+  { code: "en", label: "EN", title: "English" },
+  { code: "ar", label: "ع", title: "العربية" },
+] as const;
+
+function SidebarPrefs({ collapsed }: { collapsed: boolean }) {
+  const { lang, setLang } = useI18n();
+  const { theme, toggle } = useTheme();
+  const dark = theme === "dark";
+  const themeLabel = lang === "ar" ? (dark ? "الوضع الفاتح" : "الوضع الداكن") : lang === "en" ? (dark ? "Light mode" : "Dark mode") : (dark ? "Mode clair" : "Mode sombre");
+  return (
+    <div className={"sb-prefs" + (collapsed ? " is-col" : "")}>
+      <div className="sb-lang" role="group" aria-label="Langue">
+        {LANGS.map(l => (
+          <button key={l.code} type="button" title={l.title} aria-pressed={lang === l.code}
+            className={lang === l.code ? "on" : ""} onClick={() => setLang(l.code)}>{l.label}</button>
+        ))}
+      </div>
+      <button type="button" className="sb-theme" onClick={toggle} title={themeLabel} aria-label={themeLabel}>
+        {dark ? <Sun size={15} strokeWidth={1.9} /> : <Moon size={15} strokeWidth={1.9} />}
+      </button>
+    </div>
   );
 }

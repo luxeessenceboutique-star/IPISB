@@ -8,7 +8,7 @@ import { CalendarDays, FileDown, ChevronDown } from "lucide-react";
  *  clic. Le même sélecteur sert au journal de caisse, au journal des comptes et
  *  au registre des règlements — la période s'y demande de la même façon. */
 
-const PAL = { ink: "oklch(22% 0.025 175)", muted: "oklch(48% 0.02 180)", line: "oklch(88% 0.015 170)", paper: "oklch(99% 0.005 160)" };
+const PAL = { ink: "var(--pal-ink)", muted: "var(--pal-muted)", line: "var(--pal-line)", paper: "var(--pal-paper)" };
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 
 export type ExportPeriod = { from: string; to: string; label: string; suffix: string };

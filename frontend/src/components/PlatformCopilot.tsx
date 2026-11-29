@@ -39,11 +39,11 @@ const LANGS: { code: Lang; flag: string; label: string; rtl: boolean; speech: st
 ];
 
 const AGENT_META: Record<AgentKey, { label: string; icon: typeof Compass; tone: string; desc: string }> = {
-  plateforme:   { label: "Guide plateforme", icon: Compass, tone: "oklch(48% 0.085 175)", desc: "Où trouver quoi, comment faire" },
-  rh:           { label: "Agent RH", icon: UserCog, tone: "oklch(55% 0.12 245)", desc: "Employés, congés, échéances RH" },
+  plateforme:   { label: "Guide plateforme", icon: Compass, tone: "var(--pal-primary)", desc: "Où trouver quoi, comment faire" },
+  rh:           { label: "Agent RH", icon: UserCog, tone: "light-dark(oklch(55% 0.12 245), oklch(78% 0.12 245))", desc: "Employés, congés, échéances RH" },
   comptabilite: { label: "Agent Comptabilité", icon: Wallet, tone: "oklch(60% 0.12 70)", desc: "Dépenses, budgets, DI/DA" },
-  analyste:     { label: "Analyste (Deep Agent)", icon: Sparkles, tone: "oklch(52% 0.14 300)", desc: "Bilans et analyses en plusieurs étapes" },
-  actions:      { label: "Agent Actions", icon: Zap, tone: "oklch(58% 0.16 30)", desc: "Prépare une action à confirmer" },
+  analyste:     { label: "Analyste (Deep Agent)", icon: Sparkles, tone: "light-dark(oklch(52% 0.14 300), oklch(79% 0.12 300))", desc: "Bilans et analyses en plusieurs étapes" },
+  actions:      { label: "Agent Actions", icon: Zap, tone: "light-dark(oklch(58% 0.16 30), oklch(78% 0.12 30))", desc: "Prépare une action à confirmer" },
 };
 
 const T: Record<Lang, Record<string, string>> = {

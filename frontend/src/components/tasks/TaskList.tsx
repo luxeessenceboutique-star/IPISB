@@ -7,7 +7,7 @@ import {
 import { STATUS_CHIP, isLate } from "./TaskBoard";
 
 const PAL = {
-  ink: "oklch(22% 0.025 175)", muted: "oklch(48% 0.02 180)", line: "oklch(88% 0.015 170)",
+  ink: "var(--pal-ink)", muted: "var(--pal-muted)", line: "var(--pal-line)",
 };
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 const selectStyle = {

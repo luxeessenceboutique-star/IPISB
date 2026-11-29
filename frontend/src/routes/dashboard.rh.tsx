@@ -15,6 +15,7 @@ import { RhTalents } from "@/components/rh/Talents";
 import { RhOrgChart } from "@/components/rh/OrgChart";
 import { RhAssets } from "@/components/rh/Assets";
 import { RhSettings } from "@/components/rh/Settings";
+import { useUrlTab } from "@/lib/useUrlTab";
 
 export const Route = createFileRoute("/dashboard/rh")({
   beforeLoad: async () => {
@@ -54,6 +55,7 @@ function RhPage() {
     const t = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("tab") : null;
     return TABS.some(x => x.key === t) ? (t as Tab) : "employees";
   });
+  useUrlTab(tab); // F5 → reste sur le même onglet
   // « Voir la source » du Copilote : ouvre un onglet précis sans recharger.
   useEffect(() => {
     const open = (e: Event) => {
