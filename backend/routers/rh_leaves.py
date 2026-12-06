@@ -42,7 +42,7 @@ def _require_write(user: CurrentUser) -> None:
 
 def _require_validate(user: CurrentUser) -> None:
     if not user.can_act(_ENTITY, "validate_v2"):
-        raise HTTPException(403, "Seul un administrateur peut valider une demande de congé")
+        raise HTTPException(403, "Seuls l'administration et le QHSE peuvent valider une demande de congé")
 
 
 def _months_worked(contract_start: date, year: int) -> int:

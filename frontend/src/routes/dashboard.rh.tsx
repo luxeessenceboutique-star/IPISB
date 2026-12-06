@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { Users, CalendarClock, Wallet, TrendingUp, Briefcase, UserPlus, GraduationCap, Target, Network, Boxes, Settings } from "lucide-react";
+import { Users, CalendarClock, Wallet, TrendingUp, Briefcase, UserPlus, GraduationCap, Target, Network, Boxes, Settings, Inbox } from "lucide-react";
 import { PageHead, SegTabs } from "@/components/dashboard/ui";
 import { RhEmployees } from "@/components/rh/Employees";
 import { RhLeaves } from "@/components/rh/Leaves";
@@ -16,6 +16,7 @@ import { RhOrgChart } from "@/components/rh/OrgChart";
 import { RhAssets } from "@/components/rh/Assets";
 import { RhSettings } from "@/components/rh/Settings";
 import { useUrlTab } from "@/lib/useUrlTab";
+import { RhRequests } from "@/components/rh/Requests";
 
 export const Route = createFileRoute("/dashboard/rh")({
   beforeLoad: async () => {
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/dashboard/rh")({
       .from("user_roles")
       .select("role")
       .eq("user_id", sess.session.user.id)
-      .in("role", ["admin", "rh", "assistant_rh"]);
+      .in("role", ["admin", "validateur"]); // RH : admin + QHSE uniquement
     if (!data?.length) throw redirect({ to: "/dashboard" });
   },
   component: RhPage,
@@ -33,10 +34,11 @@ export const Route = createFileRoute("/dashboard/rh")({
 
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 
-type Tab = "employees" | "leaves" | "payroll" | "performance" | "recruitment" | "onboarding" | "training" | "talents" | "orgchart" | "assets" | "settings";
+type Tab = "employees" | "requests" | "leaves" | "payroll" | "performance" | "recruitment" | "onboarding" | "training" | "talents" | "orgchart" | "assets" | "settings";
 
 const TABS: { key: Tab; label: string; icon: typeof Users }[] = [
   { key: "employees",   label: "Employés",      icon: Users         },
+  { key: "requests",    label: "Demandes",      icon: Inbox         },
   { key: "leaves",      label: "Congés",        icon: CalendarClock },
   { key: "payroll",     label: "Paie",          icon: Wallet        },
   { key: "performance", label: "Évaluations",   icon: TrendingUp    },
@@ -66,7 +68,7 @@ function RhPage() {
     return () => window.removeEventListener("ipisb:open-tab", open);
   }, []);
   const { roles } = useAuth();
-  const canSeePayroll = roles.includes("admin") || roles.includes("rh");
+  const canSeePayroll = roles.includes("admin") || roles.includes("validateur");
   const visibleTabs = canSeePayroll ? TABS : TABS.filter(t => t.key !== "payroll");
 
   return (
@@ -81,6 +83,7 @@ function RhPage() {
 
       <div className="rh-pane" key={tab}>
       {tab === "employees"   && <RhEmployees />}
+      {tab === "requests"    && <RhRequests />}
       {tab === "leaves"      && <RhLeaves />}
       {tab === "payroll"     && <RhPayroll />}
       {tab === "performance" && <RhPerformance />}

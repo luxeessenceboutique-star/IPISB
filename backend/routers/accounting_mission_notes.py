@@ -256,7 +256,7 @@ def create_note(
     # Circuit : la note naît « en attente » d'approbation N+1. AUCUNE ligne de journal
     # n'est créée ici — la comptabilisation n'a lieu qu'à l'exécution du paiement (/pay).
     amount_str = f"{total:,.2f} MAD".replace(",", " ").replace(".", ",")
-    admins = _admin_ids(db)
+    admins = [a for a in _admin_ids(db) if a != user.id]  # pas l'auteur lui-même
     notify_users(
         db, admins,
         title="Frais de mission à approuver 🧳",

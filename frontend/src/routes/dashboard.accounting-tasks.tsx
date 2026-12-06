@@ -1,3 +1,4 @@
+import { TaskScopeToggle, type TaskScope } from "@/components/tasks/TaskScopeToggle";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,6 +40,8 @@ const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 function AccountingTasksPage() {
   const { roles } = useAuth();
   const isAdmin = roles.includes("admin");
+  // Chacun voit ses tâches (créées ou assignées) ; l'admin peut tout afficher.
+  const [scope, setScope] = useState<TaskScope>("mine");
   const [view, setView] = useState<"board" | "list">("board");
   const [allTasks, setAllTasks] = useState<Task[]>([]);
   const [users, setUsers] = useState<AssignableUser[]>([]);
@@ -49,7 +52,7 @@ function AccountingTasksPage() {
   const load = useCallback(async () => {
     try {
       const [t, u] = await Promise.all([
-        api.get("/api/tasks?domain=comptabilite&page_size=200"),
+        api.get(`/api/tasks?domain=comptabilite&page_size=200${scope === "all" ? "&scope=all" : ""}`),
         api.get("/api/tasks/assignable-users"),
       ]);
       setAllTasks(t.items ?? t);
@@ -59,7 +62,7 @@ function AccountingTasksPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [scope]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -77,6 +80,7 @@ function AccountingTasksPage() {
         sub="Suivi des tâches de l'équipe par canal V0/V1/V2 — vue Kanban ou liste."
         actions={
           <>
+            {isAdmin && <TaskScopeToggle value={scope} onChange={s => { setScope(s); setLoading(true); }} />}
             <div className="seg-rail" role="tablist" aria-label="Affichage" style={{ marginBottom: 0 }}>
               <button type="button" role="tab" aria-selected={view === "board"} className={view === "board" ? "seg-tab on" : "seg-tab"} onClick={() => setView("board")}>
                 <LayoutGrid size={14} strokeWidth={1.8} /> Kanban

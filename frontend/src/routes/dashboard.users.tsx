@@ -87,7 +87,7 @@ type ModalProps = {
 
 const ROLE_CREATE_LABELS: Partial<Record<AppRole, string>> = {
   professor: "Professeur", student: "Étudiant",
-  rh: "RH", assistant_rh: "Assistant RH", comptabilite: "Comptabilité", validateur: "Validateur",
+  rh: "RH", assistant_rh: "Assistant RH", comptabilite: "Comptabilité", validateur: "QHSE",
 };
 
 function CreateAccountModal({ isAdmin, creatableRoles, onClose, onCreated }: ModalProps) {

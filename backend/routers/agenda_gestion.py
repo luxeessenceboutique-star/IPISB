@@ -17,7 +17,7 @@ router = APIRouter(prefix="/agenda-gestion", tags=["agenda-gestion"])
 
 
 def _require_admin(user: CurrentUser) -> None:
-    if not (user.is_admin() or user.is_rh() or user.is_assistant_rh() or user.is_comptabilite()):
+    if not (user.is_admin() or user.is_rh_manager() or user.is_comptabilite()):
         raise HTTPException(403, "Admin, RH ou Comptabilité uniquement")
 
 
@@ -33,11 +33,14 @@ def get_overview(
     # et inversement.
     if not user.is_admin():
         allowed_domains = set()
-        if user.is_rh() or user.is_assistant_rh():
+        if user.is_rh_manager():
             allowed_domains.add("rh")
         if user.is_comptabilite():
             allowed_domains.add("comptabilite")
         items = [i for i in items if i.get("domain") in allowed_domains or i.get("category") == "task"]
+    # Tâches : uniquement les siennes (créées par soi ou assignées), admin compris.
+    items = [i for i in items if i.get("category") != "task"
+             or user.id in (i.get("responsible") or []) or i.get("created_by") == user.id]
     return {"items": items, "count": len(items)}
 
 
@@ -73,15 +76,21 @@ def get_calendar(
     if end < start or (end - start).days > 120:
         raise HTTPException(400, "Plage de dates invalide (120 jours max).")
     s, e = start.isoformat(), end.isoformat()
-    show_rh = user.is_admin() or user.is_rh() or user.is_assistant_rh()
+    show_rh = user.is_rh_manager()
     events: list[dict] = []
 
     tasks = _q(lambda: db.from_("tasks")
-               .select("id, title, status, priority, domain, assignee_ids, due_date")
+               .select("id, title, status, priority, domain, assignee_ids, due_date, created_by")
                .gte("due_date", s).lte("due_date", e).execute().data)
     undated = _q(lambda: db.from_("tasks")
-                 .select("id, title, status, priority, domain, assignee_ids, due_date")
+                 .select("id, title, status, priority, domain, assignee_ids, due_date, created_by")
                  .is_("due_date", "null").not_.in_("status", ["done", "cancelled"]).execute().data)
+
+    # Tâches : uniquement les siennes (créées par soi ou assignées), admin compris.
+    def _mine(t: dict) -> bool:
+        return t.get("created_by") == user.id or user.id in (t.get("assignee_ids") or [])
+    tasks = [t for t in tasks if _mine(t)]
+    undated = [t for t in undated if _mine(t)]
 
     leaves = _q(lambda: db.from_("leave_requests")
                 .select("id, employee_id, type, start_date, end_date, status")

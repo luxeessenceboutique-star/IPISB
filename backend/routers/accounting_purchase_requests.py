@@ -29,7 +29,7 @@ LOCKED_STATUSES = {"commande_emise", "annulee"}
 # Modes de règlement d'une échéance. « Autre » retiré ; « caisse_sociale »
 # renommée Caisse comptable et rattachée au journal comptable (tous les modes
 # sont désormais de nature comptable — plus de distinction « noir »).
-INSTALLMENT_MODES = {"ov_permanent", "ov_ponctuel", "cheque", "caisse_sociale"}
+INSTALLMENT_MODES = {"ov_permanent", "ov_ponctuel", "cheque", "caisse_sociale", "caisse_secondaire"}  # + Caisse sociale
 # Plafond réglementaire d'un règlement en Caisse comptable (mêmes 4 500 MAD que
 # les notes de caisse) — ne s'applique pas aux modes bancaires (chèque, OV).
 CASH_REGISTER_MAX = 4500
@@ -106,7 +106,7 @@ def _forbid_validateur_only(user: CurrentUser) -> None:
     """Le validateur décide (besoin / devis) mais ne gère pas le reste du
     circuit (annuler une décision, émettre la commande, échéancier)."""
     if user.is_validateur() and not user.can_access_accounting_full():
-        raise HTTPException(403, "Action réservée à l'administration — le validateur ne fait que valider ou refuser.")
+        raise HTTPException(403, "Action réservée à l'administration — le QHSE ne fait que valider ou refuser.")
 
 
 def _require_owner_or_admin(user: CurrentUser, pr: dict) -> None:
@@ -258,9 +258,11 @@ def create_request(
     # compris quand c'est un admin/comptable qui l'a créée (seul l'auteur
     # lui-même est exclu, jamais toute l'administration).
     try:
-        from utils.notify import notify_users
-        admin_rows = db.from_("user_roles").select("user_id").in_("role", ["admin", "validateur"]).execute().data or []
-        admin_ids = list({r["user_id"] for r in admin_rows if r.get("user_id") and r["user_id"] != user.id})
+        from utils.notify import notify_users, accounting_decider_ids
+        # Seuls ceux qui peuvent décider (canal V0/V1/V2 selon le montant) :
+        # une DA ≤ 500 MAD d'un comptable (auto-validée) ne dérange personne.
+        admin_ids = accounting_decider_ids(db, _ENTITY, pr.get("budget_estimate") or 0,
+                                           author_id=user.id, exclude={user.id})
         if admin_ids:
             notify_users(
                 db, admin_ids,
@@ -335,11 +337,12 @@ def update_request(
     # lui-même, quel que soit son rôle) ET le demandeur si ce n'est pas lui qui
     # a modifié — même deep-link `focus` que les autres notifications DA.
     try:
-        from utils.notify import notify_users
+        from utils.notify import notify_users, accounting_decider_ids
         num = pr.get("request_number", "")
         requester_id = pr.get("created_by")
-        admin_rows = db.from_("user_roles").select("user_id").in_("role", ["admin", "validateur"]).execute().data or []
-        admin_ids = {r["user_id"] for r in admin_rows if r.get("user_id") and r["user_id"] != user.id}
+        # Seuls ceux qui peuvent décider (canal V0/V1/V2 selon le montant).
+        admin_ids = set(accounting_decider_ids(db, _ENTITY, pr.get("budget_estimate") or 0,
+                                               author_id=pr.get("created_by"), exclude={user.id}))
         if admin_ids:
             notify_users(
                 db, list(admin_ids),
@@ -484,12 +487,13 @@ def _notify_revert(db: Client, user: CurrentUser, pr: dict, pr_id: str, to_statu
     """Prévient les AUTRES administrateurs (une décision d'un pair vient d'être
     annulée) et le demandeur (si distinct) — même deep-link `focus`."""
     try:
-        from utils.notify import notify_users
+        from utils.notify import notify_users, accounting_decider_ids
         num = pr.get("request_number", "")
         label = "brouillon" if to_status == "brouillon" else "consultation (devis à revoir)"
         requester_id = pr.get("created_by")
-        admin_rows = db.from_("user_roles").select("user_id").in_("role", ["admin", "validateur"]).execute().data or []
-        admin_ids = {r["user_id"] for r in admin_rows if r.get("user_id") and r["user_id"] != user.id}
+        # Seuls ceux qui peuvent décider (canal V0/V1/V2 selon le montant).
+        admin_ids = set(accounting_decider_ids(db, _ENTITY, pr.get("budget_estimate") or 0,
+                                               author_id=pr.get("created_by"), exclude={user.id}))
         if admin_ids:
             notify_users(
                 db, list(admin_ids),
@@ -681,11 +685,11 @@ def replace_installments(
     # (transaction), comme les notes de caisse — les modes bancaires ne sont
     # pas concernés.
     for row in to_insert:
-        if row["payment_mode"] == "caisse_sociale" and row["amount"] > CASH_REGISTER_MAX:
+        if row["payment_mode"] in ("caisse_sociale", "caisse_secondaire") and row["amount"] > CASH_REGISTER_MAX:
             raise HTTPException(
                 400,
                 f"« {row['label'] or 'Échéance'} » ({row['amount']:.2f} MAD) dépasse le plafond "
-                f"de {CASH_REGISTER_MAX} MAD pour un règlement en Caisse comptable.",
+                f"de {CASH_REGISTER_MAX} MAD pour un règlement en caisse (comptable ou sociale).",
             )
 
     # Le total planifié doit correspondre EXACTEMENT au devis retenu/la commande

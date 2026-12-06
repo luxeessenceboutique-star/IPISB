@@ -48,9 +48,10 @@ def _notify_admins_new_quote(db: Client, user: CurrentUser, pr: dict) -> None:
     if user.can_access_accounting_full():
         return
     try:
-        from utils.notify import notify_users
-        admin_rows = db.from_("user_roles").select("user_id").eq("role", "admin").execute().data or []
-        admin_ids = list({r["user_id"] for r in admin_rows if r.get("user_id")})
+        from utils.notify import notify_users, accounting_decider_ids
+        # Seuls ceux qui peuvent décider de cette DA (canal selon le montant).
+        admin_ids = accounting_decider_ids(db, "accounting.purchase_requests", pr.get("budget_estimate") or 0,
+                                           author_id=pr.get("created_by"), exclude={user.id})
         if admin_ids:
             notify_users(
                 db, admin_ids,

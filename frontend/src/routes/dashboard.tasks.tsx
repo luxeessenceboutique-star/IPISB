@@ -11,6 +11,8 @@ import { TaskList } from "@/components/tasks/TaskList";
 import { TaskCreateModal } from "@/components/tasks/TaskCreateModal";
 import { TaskDetailModal } from "@/components/tasks/TaskDetailModal";
 import { useDeepLinkModal } from "@/lib/deep-link";
+import { useAuth } from "@/lib/auth";
+import { TaskScopeToggle, type TaskScope } from "@/components/tasks/TaskScopeToggle";
 import type { Task, AssignableUser } from "@/components/tasks/types";
 
 export const Route = createFileRoute("/dashboard/tasks")({
@@ -32,6 +34,10 @@ const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 function TasksPage() {
   const { can } = usePermissions();
   const canCreate = can("tasks.tasks", "create");
+  const { roles } = useAuth();
+  const isAdmin = roles.includes("admin");
+  // Chacun voit ses tâches (créées ou assignées) ; l'admin peut tout afficher.
+  const [scope, setScope] = useState<TaskScope>("mine");
   const [view, setView] = useState<"board" | "list">("board");
   const [tasks, setTasks] = useState<Task[]>([]);
   const [users, setUsers] = useState<AssignableUser[]>([]);
@@ -42,7 +48,7 @@ function TasksPage() {
   const load = useCallback(async () => {
     try {
       const [t, u] = await Promise.all([
-        api.get("/api/tasks?page_size=200"),
+        api.get(`/api/tasks?page_size=200${scope === "all" ? "&scope=all" : ""}`),
         api.get("/api/tasks/assignable-users"),
       ]);
       setTasks(t.items ?? t);
@@ -52,7 +58,7 @@ function TasksPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [scope]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -64,9 +70,10 @@ function TasksPage() {
       <PageHead
         eyebrow="Organisation"
         title="Gestion des tâches"
-        sub="Créez, assignez et suivez les tâches de l'équipe — vue Kanban ou liste."
+        sub={scope === "all" ? "Toutes les tâches de l'équipe (supervision) — vue Kanban ou liste." : "Vos tâches : celles que vous avez créées ou qui vous sont assignées."}
         actions={
           <>
+            {isAdmin && <TaskScopeToggle value={scope} onChange={s => { setScope(s); setLoading(true); }} />}
             <div className="seg-rail" role="tablist" aria-label="Affichage" style={{ marginBottom: 0 }}>
               <button type="button" role="tab" aria-selected={view === "board"} className={view === "board" ? "seg-tab on" : "seg-tab"} onClick={() => setView("board")}>
                 <LayoutGrid size={14} strokeWidth={1.8} /> Kanban

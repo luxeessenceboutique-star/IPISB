@@ -10,7 +10,7 @@ from utils.uploads import validate_and_read
 
 router = APIRouter(prefix="/accounting/payments", tags=["accounting"])
 
-PAYMENT_METHODS = {"ov_permanent", "ov_ponctuel", "cheque", "caisse_sociale"}
+PAYMENT_METHODS = {"ov_permanent", "ov_ponctuel", "cheque", "caisse_sociale", "caisse_secondaire"}  # + Caisse sociale
 # Plafond réglementaire d'un règlement en Caisse comptable (mêmes 4 500 MAD
 # que les notes de caisse) — ne s'applique pas aux modes bancaires.
 CASH_REGISTER_MAX = 4500
@@ -96,8 +96,8 @@ async def create_payment(
         raise HTTPException(400, "Invalid payment_method")
     if body.amount <= 0:
         raise HTTPException(400, "Amount must be greater than zero")
-    if body.payment_method == "caisse_sociale" and body.amount > CASH_REGISTER_MAX:
-        raise HTTPException(400, f"Un règlement en Caisse comptable ne peut pas dépasser {CASH_REGISTER_MAX} MAD.")
+    if body.payment_method in ("caisse_sociale", "caisse_secondaire") and body.amount > CASH_REGISTER_MAX:
+        raise HTTPException(400, f"Un règlement en caisse (comptable ou sociale) ne peut pas dépasser {CASH_REGISTER_MAX} MAD.")
 
     # Verify purchase exists
     purchase_exists = db.from_("purchases").select("id, purchase_request_id, total_incl_vat").eq("id", body.purchase_id).execute().data

@@ -279,7 +279,7 @@ def create_note(
     # de journal de caisse n'est créée ici — la comptabilisation n'a lieu qu'à
     # l'exécution du paiement (endpoint /pay), une fois la note approuvée.
     amount_str = f"{total:,.2f} MAD".replace(",", " ").replace(".", ",")
-    admins = _admin_ids(db)
+    admins = [a for a in _admin_ids(db) if a != user.id]  # pas l'auteur lui-même
     notify_users(
         db, admins,
         title="Avance de caisse à approuver 🧾",

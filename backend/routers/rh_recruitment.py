@@ -600,7 +600,7 @@ def list_interviewers(
     ex. un directeur ou un collaborateur d'un autre service amené à mener
     des entretiens."""
     _require_admin(user)
-    role_rows = db.from_("user_roles").select("user_id").in_("role", ["rh", "assistant_rh", "admin"]).execute().data or []
+    role_rows = db.from_("user_roles").select("user_id").in_("role", ["rh", "assistant_rh", "admin", "validateur"]).execute().data or []
     ids = {r["user_id"] for r in role_rows if r.get("user_id")}
     try:
         pool_rows = db.from_("recruitment_interviewers").select("user_id").execute().data or []
@@ -622,7 +622,7 @@ def list_interviewer_pool(
     déjà proposables d'office) — pour ajouter/retirer qui peut interviewer.
     Gestion réservée à l'admin (V2) : la liste des personnes habilitées à
     interviewer des candidats n'est pas une décision opérationnelle RH."""
-    if not user.is_admin():
+    if not user.is_rh_manager():
         raise HTTPException(403, "Admin only")
     rows = db.from_("recruitment_interviewers").select("user_id, added_at").order("added_at").execute().data or []
     ids = [r["user_id"] for r in rows]
@@ -643,7 +643,7 @@ def add_interviewer_pool(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
-    if not user.is_admin():
+    if not user.is_rh_manager():
         raise HTTPException(403, "Admin only")
     if not db.from_("profiles").select("id").eq("id", body.user_id).execute().data:
         raise HTTPException(404, "Utilisateur introuvable")
@@ -660,7 +660,7 @@ def remove_interviewer_pool(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
 ):
-    if not user.is_admin():
+    if not user.is_rh_manager():
         raise HTTPException(403, "Admin only")
     db.from_("recruitment_interviewers").delete().eq("user_id", pool_user_id).execute()
     log_audit(db, user.id, "recruitment_interviewer.remove", "user", pool_user_id)

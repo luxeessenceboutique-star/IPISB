@@ -39,7 +39,7 @@ type Payment = {
   purchase_id: string;
   amount: number;
   payment_date: string;
-  payment_method: "ov_permanent" | "ov_ponctuel" | "cheque" | "caisse_sociale" | "autre";
+  payment_method: "ov_permanent" | "ov_ponctuel" | "cheque" | "caisse_sociale" | "caisse_secondaire" | "autre";
   recu_number?: string | null;   // n° de reçu auto (RCU-AAAA-NNNN)
   reference: string | null;      // réf bancaire/chèque saisie
   comment?: string | null;
@@ -69,6 +69,7 @@ const PAYMENT_METHODS: Record<string, string> = {
   ov_ponctuel: "Virement Ponctuel",
   cheque: "Chèque",
   caisse_sociale: "Caisse comptable",
+  caisse_secondaire: "Caisse sociale",
 };
 // Notes de caisse et frais de mission : deux caisses physiques distinctes
 // (comptable / sociale), toutes deux rattachées au journal comptable (aucune
@@ -107,7 +108,7 @@ function AddPaymentModal({ purchase, preset, balance, onClose, onSaved }: { purc
     const amt = parseFloat(form.amount);
     if (!amt || amt <= 0) { toast.error("Le montant doit être supérieur à zéro."); return; }
     if (amt > balance + 0.01) { toast.error(`Le montant (${fmtMAD(amt)}) dépasse le solde restant dû (${fmtMAD(balance)}).`); return; }
-    if (form.payment_method === "caisse_sociale" && amt > 4500) { toast.error("Un règlement en Caisse comptable ne peut pas dépasser 4 500 MAD."); return; }
+    if ((form.payment_method === "caisse_sociale" || form.payment_method === "caisse_secondaire") && amt > 4500) { toast.error("Un règlement en caisse (comptable ou sociale) ne peut pas dépasser 4 500 MAD."); return; }
     if (scanFile && scanFile.size > 20 * 1024 * 1024) { toast.error("Le scan dépasse 20 Mo."); return; }
     setBusy(true);
     try {

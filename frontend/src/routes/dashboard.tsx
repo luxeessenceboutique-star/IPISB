@@ -6,7 +6,7 @@ import {
   Users, FileText, Wallet,
   UserCog, LayoutGrid, History, ScrollText,
   RefreshCw, Briefcase, Landmark, MessageCircle,
-  Kanban, Video,
+  Kanban, Video, IdCard,
 } from "lucide-react";
 import { Wordmark } from "@/components/Wordmark";
 import { DashAvatar } from "@/components/dashboard/ui";
@@ -175,7 +175,9 @@ function DashboardLayout() {
     : lang === "ar" ? `فضاء ${roleLabel}` : `${roleLabel} space`;
 
   // Visibilité par rubrique — un seul calcul, partagé par tous les rôles.
-  const showRh = isAdmin || hasHrRole;
+  // RH : admin + QHSE uniquement ; les autres ont leur Espace employé.
+  const showRh = isAdmin || isValidateur;
+  const showEmployeeSpace = !isAdmin && !isValidateur;
   const showAccounting = isAdmin || hasFinanceRole;
   const showDocuments = isAdmin;
   const isStaff = isAdmin || isProf || hasFinanceRole || hasHrRole;
@@ -199,12 +201,16 @@ function DashboardLayout() {
     // Notifications en tout premier, visible par tous.
     leaf({ key: "dash.notifications", to: "/dashboard/notifications", icon: Bell, badge: true }),
 
+    // Espace employé : congés, documents, demandes — tout le personnel
+    // sauf ceux qui gèrent la RH (admin, QHSE).
+    ...(showEmployeeSpace ? [leaf({ key: "dash.employeeSpace", to: "/dashboard/espace-employe", icon: IdCard })] : []),
+
     // Tâches Comptabilité (canaux V0/V1/V2) — même raccourci direct, page
     // isolée (pas de découpage par domaine dans le module Tâches générique).
     ...(showAccountingTasks ? [leaf({ key: "dash.accountingTasks", to: "/dashboard/accounting-tasks", icon: Kanban })] : []),
 
-    // Aperçu — page d'accueil (dashboard.index.tsx).
-    leaf({ key: "dash.overview", to: "/dashboard", icon: Home, exact: true }),
+    // Aperçu — page d'accueil (dashboard.index.tsx), réservée aux admins.
+    ...(isAdmin ? [leaf({ key: "dash.overview", to: "/dashboard", icon: Home, exact: true })] : []),
 
     // Gestion — RH, Comptabilité (sous-menu vers ses propres onglets),
     // Communication, Réunions/instances, Documents.
@@ -320,7 +326,7 @@ function DashboardLayout() {
           {/* Barre d'onglets mobile « Pouls » — accès direct, le menu complet reste dans le tiroir */}
           <nav className="pouls-tabbar" aria-label="Navigation mobile">
             {([
-              { to: "/dashboard", label: t("dash.overview"), icon: Home, exact: true },
+              ...(isAdmin ? [{ to: "/dashboard", label: t("dash.overview"), icon: Home, exact: true }] : []),
               { to: "/dashboard/accounting-tasks", label: "Tâches", icon: Kanban, exact: false },
               { to: "/dashboard/notifications", label: "Alertes", icon: Bell, exact: false, badge: unread },
             ] as const).map(tb => {

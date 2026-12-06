@@ -13,7 +13,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from supabase import Client
 
-from utils.notify import notify_users
+from utils.notify import notify_users, accounting_decider_ids, V2_ACCOUNTING_ROLES
 
 log = logging.getLogger(__name__)
 
@@ -57,15 +57,18 @@ def compute_agenda_items(db: Client) -> list[dict]:
     items: list[dict] = []
 
     admin_ids = _role_ids(db, ["admin"])
-    hr_ids = _role_ids(db, ["admin", "rh", "assistant_rh"])
-    accounting_ids = _role_ids(db, ["admin", "comptabilite"])
+    hr_ids = _role_ids(db, ["admin", "validateur"])  # RH gérée par l'admin + QHSE
+    # Décisions Comptabilité (validation N+1) : V2 uniquement — admin +
+    # validateur. Le V1 (comptabilité) n'est plus relancé pour une décision
+    # qu'il n'a pas le droit de prendre.
+    accounting_v2_ids = _role_ids(db, V2_ACCOUNTING_ROLES)
 
     def severity_for(delta: int) -> str:
         return "overdue" if delta < 0 else ("today" if delta == 0 else "soon")
 
     # ── Tâches avec échéance ────────────────────────────────────────────────
     tasks = (
-        _safe(lambda: db.from_("tasks").select("id, title, status, priority, domain, assignee_ids, due_date")
+        _safe(lambda: db.from_("tasks").select("id, title, status, priority, domain, assignee_ids, due_date, created_by")
               .not_.is_("due_date", "null").not_.in_("status", ["done", "cancelled"])
               .execute().data)
         or []
@@ -80,7 +83,7 @@ def compute_agenda_items(db: Client) -> list[dict]:
         items.append({
             "category": "task", "domain": t.get("domain") or "general",
             "title": t["title"], "due_date": t["due_date"], "severity": severity_for(delta),
-            "responsible": t.get("assignee_ids") or [],
+            "responsible": t.get("assignee_ids") or [], "created_by": t.get("created_by"),
             "link": f"/dashboard/tasks?focus={t['id']}",
         })
 
@@ -141,12 +144,13 @@ def compute_agenda_items(db: Client) -> list[dict]:
         })
 
     # ── Comptabilité : opérations en attente depuis trop longtemps ─────────
-    def _aged_pending(table: str, label: str, waiting: dict, id_field: str = "id"):
+    def _aged_pending(table: str, label: str, waiting: dict, id_field: str = "id",
+                      extra_cols: str = "", recipients=None):
         """`waiting` : colonnes = valeur qui caractérise « en attente de
         décision » pour cette table — le vocabulaire de statut diffère d'une
         table à l'autre (voir les CHECK des migrations SQL)."""
         def fetch():
-            q = db.from_(table).select(f"{id_field}, created_at")
+            q = db.from_(table).select(f"{id_field}, created_at{extra_cols}")
             for col, val in waiting.items():
                 q = q.eq(col, val)
             return q.execute().data
@@ -158,7 +162,8 @@ def compute_agenda_items(db: Client) -> list[dict]:
             items.append({
                 "category": "accounting_approval", "domain": "comptabilite",
                 "title": f"{label} en attente depuis {(today - created).days} j", "due_date": r.get("created_at"),
-                "severity": "overdue", "responsible": accounting_ids,
+                "severity": "overdue",
+                "responsible": recipients(r) if recipients else accounting_v2_ids,
                 "link": f"/dashboard/accounting?tab=validations&focus={r[id_field]}",
             })
 
@@ -170,7 +175,11 @@ def compute_agenda_items(db: Client) -> list[dict]:
     # l'admin tant qu'elle est en brouillon avec need_decision = en_attente
     # (c'est aussi l'état où la notification « Une décision est attendue »
     # est envoyée à la création, et celui où l'annulation d'une décision la remet).
-    _aged_pending("purchase_requests", "Demande d'achat", {"status": "brouillon", "need_decision": "en_attente"})
+    _aged_pending("purchase_requests", "Demande d'achat", {"status": "brouillon", "need_decision": "en_attente"},
+                  extra_cols=", budget_estimate, created_by",
+                  recipients=lambda r: accounting_decider_ids(
+                      db, "accounting.purchase_requests", float(r.get("budget_estimate") or 0),
+                      author_id=r.get("created_by")) or ([r["created_by"]] if r.get("created_by") else []))
 
     return items
 

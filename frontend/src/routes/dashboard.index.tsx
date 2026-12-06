@@ -21,9 +21,19 @@ export const Route = createFileRoute("/dashboard/")({
       .from("user_roles")
       .select("role")
       .eq("user_id", sess.session.user.id);
-    const roles = (data ?? []).map((r) => r.role);
+    const roles = (data ?? []).map((r) => r.role as string);
     if (roles.length > 0 && roles.every((r) => r === "accountant")) {
       throw redirect({ to: "/dashboard/accounting", search: { tab: "overview", scope: undefined } });
+    }
+    // L'Aperçu est réservé aux administrateurs : les autres arrivent
+    // directement dans leur propre espace.
+    if (!roles.includes("admin")) {
+      const has = (...rs: string[]) => rs.some(r => roles.includes(r));
+      if (has("validateur")) throw redirect({ to: "/dashboard/rh" });
+      if (has("comptabilite", "cashier", "accountant"))
+        throw redirect({ to: "/dashboard/accounting", search: { tab: undefined, scope: undefined } });
+      // Tout le reste du personnel : son Espace employé.
+      throw redirect({ to: "/dashboard/espace-employe", search: { tab: undefined } });
     }
   },
   component: DashboardHome,

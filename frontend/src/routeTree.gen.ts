@@ -23,6 +23,7 @@ import { Route as DashboardPurchaseRequestsRouteImport } from './routes/dashboar
 import { Route as DashboardProfileRouteImport } from './routes/dashboard.profile'
 import { Route as DashboardNotificationsRouteImport } from './routes/dashboard.notifications'
 import { Route as DashboardMeetingsRouteImport } from './routes/dashboard.meetings'
+import { Route as DashboardEspaceEmployeRouteImport } from './routes/dashboard.espace-employe'
 import { Route as DashboardDocumentsRouteImport } from './routes/dashboard.documents'
 import { Route as DashboardCommunicationRouteImport } from './routes/dashboard.communication'
 import { Route as DashboardAnnouncementsRouteImport } from './routes/dashboard.announcements'
@@ -105,6 +106,11 @@ const DashboardMeetingsRoute = DashboardMeetingsRouteImport.update({
   path: '/meetings',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardEspaceEmployeRoute = DashboardEspaceEmployeRouteImport.update({
+  id: '/espace-employe',
+  path: '/espace-employe',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardDocumentsRoute = DashboardDocumentsRouteImport.update({
   id: '/documents',
   path: '/documents',
@@ -160,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/announcements': typeof DashboardAnnouncementsRoute
   '/dashboard/communication': typeof DashboardCommunicationRoute
   '/dashboard/documents': typeof DashboardDocumentsRoute
+  '/dashboard/espace-employe': typeof DashboardEspaceEmployeRoute
   '/dashboard/meetings': typeof DashboardMeetingsRoute
   '/dashboard/notifications': typeof DashboardNotificationsRoute
   '/dashboard/profile': typeof DashboardProfileRoute
@@ -183,6 +190,7 @@ export interface FileRoutesByTo {
   '/dashboard/announcements': typeof DashboardAnnouncementsRoute
   '/dashboard/communication': typeof DashboardCommunicationRoute
   '/dashboard/documents': typeof DashboardDocumentsRoute
+  '/dashboard/espace-employe': typeof DashboardEspaceEmployeRoute
   '/dashboard/meetings': typeof DashboardMeetingsRoute
   '/dashboard/notifications': typeof DashboardNotificationsRoute
   '/dashboard/profile': typeof DashboardProfileRoute
@@ -208,6 +216,7 @@ export interface FileRoutesById {
   '/dashboard/announcements': typeof DashboardAnnouncementsRoute
   '/dashboard/communication': typeof DashboardCommunicationRoute
   '/dashboard/documents': typeof DashboardDocumentsRoute
+  '/dashboard/espace-employe': typeof DashboardEspaceEmployeRoute
   '/dashboard/meetings': typeof DashboardMeetingsRoute
   '/dashboard/notifications': typeof DashboardNotificationsRoute
   '/dashboard/profile': typeof DashboardProfileRoute
@@ -234,6 +243,7 @@ export interface FileRouteTypes {
     | '/dashboard/announcements'
     | '/dashboard/communication'
     | '/dashboard/documents'
+    | '/dashboard/espace-employe'
     | '/dashboard/meetings'
     | '/dashboard/notifications'
     | '/dashboard/profile'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/dashboard/announcements'
     | '/dashboard/communication'
     | '/dashboard/documents'
+    | '/dashboard/espace-employe'
     | '/dashboard/meetings'
     | '/dashboard/notifications'
     | '/dashboard/profile'
@@ -281,6 +292,7 @@ export interface FileRouteTypes {
     | '/dashboard/announcements'
     | '/dashboard/communication'
     | '/dashboard/documents'
+    | '/dashboard/espace-employe'
     | '/dashboard/meetings'
     | '/dashboard/notifications'
     | '/dashboard/profile'
@@ -402,6 +414,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardMeetingsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/espace-employe': {
+      id: '/dashboard/espace-employe'
+      path: '/espace-employe'
+      fullPath: '/dashboard/espace-employe'
+      preLoaderRoute: typeof DashboardEspaceEmployeRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/documents': {
       id: '/dashboard/documents'
       path: '/documents'
@@ -468,6 +487,7 @@ interface DashboardRouteChildren {
   DashboardAnnouncementsRoute: typeof DashboardAnnouncementsRoute
   DashboardCommunicationRoute: typeof DashboardCommunicationRoute
   DashboardDocumentsRoute: typeof DashboardDocumentsRoute
+  DashboardEspaceEmployeRoute: typeof DashboardEspaceEmployeRoute
   DashboardMeetingsRoute: typeof DashboardMeetingsRoute
   DashboardNotificationsRoute: typeof DashboardNotificationsRoute
   DashboardProfileRoute: typeof DashboardProfileRoute
@@ -489,6 +509,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardAnnouncementsRoute: DashboardAnnouncementsRoute,
   DashboardCommunicationRoute: DashboardCommunicationRoute,
   DashboardDocumentsRoute: DashboardDocumentsRoute,
+  DashboardEspaceEmployeRoute: DashboardEspaceEmployeRoute,
   DashboardMeetingsRoute: DashboardMeetingsRoute,
   DashboardNotificationsRoute: DashboardNotificationsRoute,
   DashboardProfileRoute: DashboardProfileRoute,

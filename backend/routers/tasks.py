@@ -38,6 +38,19 @@ def _require_edit(user: CurrentUser) -> None:
         raise HTTPException(403, "Accès aux tâches non autorisé")
 
 
+def _is_mine(user: CurrentUser, task: dict) -> bool:
+    """Tâche « à moi » : je l'ai créée ou elle m'est assignée."""
+    return task.get("created_by") == user.id or user.id in (task.get("assignee_ids") or [])
+
+
+def _require_access(user: CurrentUser, task: dict) -> None:
+    """Chacun n'accède qu'à ses tâches ; l'admin (V2) garde la supervision.
+    404 plutôt que 403 : on ne révèle pas l'existence de la tâche d'autrui."""
+    if user.is_admin() or _is_mine(user, task):
+        return
+    raise HTTPException(404, "Tâche introuvable")
+
+
 def _require_owner_or_admin(user: CurrentUser, task: dict) -> None:
     """Suppression : réservée au créateur, à un assigné, ou à l'admin —
     au-delà de ce que le canal autoriserait seul (Canal 1 = tout le staff)."""
@@ -165,14 +178,19 @@ def list_tasks(
     status: Optional[str] = None,
     priority: Optional[str] = None,
     domain: Optional[str] = None,
+    scope: str = "mine",
     page: int = 1,
     page_size: int = 25,
 ):
+    """Tâches de l'utilisateur (créées par lui ou qui lui sont assignées).
+    `scope=all` (admin uniquement) : toutes les tâches, pour la supervision."""
     _require_view(user)
     page = max(1, page)
     page_size = max(1, min(100, page_size))
 
     query = db.from_("tasks").select("*", count="exact")
+    if not (scope == "all" and user.is_admin()):
+        query = query.or_(f"created_by.eq.{user.id},assignee_ids.cs.{{{user.id}}}")
     if assignee_id:
         query = query.contains("assignee_ids", [assignee_id])
     if status:
@@ -194,7 +212,9 @@ def get_task(
     db: Annotated[Client, Depends(get_db)],
 ):
     _require_view(user)
-    return _get_or_404(db, task_id)
+    task = _get_or_404(db, task_id)
+    _require_access(user, task)
+    return task
 
 
 @router.post("")
@@ -251,6 +271,7 @@ def update_task(
 ):
     _require_edit(user)
     existing = _get_or_404(db, task_id)
+    _require_access(user, existing)
     updates = body.model_dump(exclude_unset=True)
     if not updates:
         raise HTTPException(400, "Aucun champ à modifier")
@@ -289,6 +310,7 @@ def update_task_status(
     if body.status not in TASK_STATUSES:
         raise HTTPException(400, f"status invalide (valeurs possibles : {', '.join(sorted(TASK_STATUSES))})")
     task = _get_or_404(db, task_id)
+    _require_access(user, task)
 
     res = db.from_("tasks").update({"status": body.status}).eq("id", task_id).execute()
     if not res.data:
@@ -316,6 +338,7 @@ def assign_task(
 ):
     _require_edit(user)
     task = _get_or_404(db, task_id)
+    _require_access(user, task)
 
     if task.get("domain") == "comptabilite":
         _require_channel_admin(user)
@@ -369,7 +392,7 @@ def list_comments(
     db: Annotated[Client, Depends(get_db)],
 ):
     _require_view(user)
-    _get_or_404(db, task_id)
+    _require_access(user, _get_or_404(db, task_id))
     res = db.from_("task_comments").select("*").eq("task_id", task_id).order("created_at").execute()
     return res.data or []
 
@@ -382,7 +405,7 @@ def create_comment(
     db: Annotated[Client, Depends(get_db)],
 ):
     _require_view(user)
-    _get_or_404(db, task_id)
+    _require_access(user, _get_or_404(db, task_id))
     text = body.text.strip()
     if not text:
         raise HTTPException(400, "Le commentaire ne peut pas être vide")
@@ -423,7 +446,7 @@ def get_task_history(
     db: Annotated[Client, Depends(get_db)],
 ):
     _require_view(user)
-    _get_or_404(db, task_id)
+    _require_access(user, _get_or_404(db, task_id))
     res = (
         db.from_("audit_log").select("*")
         .eq("entity_type", "task").eq("entity_id", task_id)

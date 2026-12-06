@@ -25,7 +25,7 @@ def _require_read(user: CurrentUser) -> None:
 
 def _require_validate(user: CurrentUser) -> None:
     if not user.can_validate_accounting():
-        raise HTTPException(403, "Validation réservée à l'administration / au validateur.")
+        raise HTTPException(403, "Validation réservée à l'administration / au QHSE.")
 
 
 def _require_admin(user: CurrentUser) -> None:

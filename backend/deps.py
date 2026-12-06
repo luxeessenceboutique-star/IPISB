@@ -173,13 +173,19 @@ class CurrentUser:
         canaux) de cet utilisateur — voir accounting_channel_for_roles()."""
         return accounting_channel_for_roles(self.roles)
 
+    def is_rh_manager(self) -> bool:
+        """Gère la page RH : l'administration et le QHSE (clé « validateur »)
+        — avec les mêmes droits. Les autres utilisateurs passent par
+        l'Espace employé (leurs congés, documents et demandes)."""
+        return self.is_admin() or self.is_validateur()
+
     def can_access_rh(self) -> bool:
-        """Toute la plateforme RH (Employés, Congés, Recrutement…) — sauf Paie."""
-        return self.is_admin() or self.is_rh() or self.is_assistant_rh()
+        """Toute la plateforme RH (Employés, Congés, Recrutement…)."""
+        return self.is_rh_manager()
 
     def can_access_rh_payroll(self) -> bool:
-        """Paie / salaires — assistant_rh en est exclu (accès RH restreint)."""
-        return self.is_admin() or self.is_rh()
+        """Paie / salaires."""
+        return self.is_rh_manager()
 
     def can_access_accounting_full(self) -> bool:
         """Plein accès Comptabilité (équivalent admin) — hors RH/Cours."""
@@ -214,6 +220,10 @@ class CurrentUser:
         enregistrée — un router ne doit appeler ceci qu'une fois son entité
         déclarée dans permissions.py.
         """
+        # RH : réservée à l'admin et au QHSE, tous deux avec tous les droits.
+        if entity.startswith("rh."):
+            return self.is_rh_manager()
+
         channel = channel_for(entity, amount)
         is_v1 = self.has_v1_role(entity)
         is_v2 = self.is_admin()

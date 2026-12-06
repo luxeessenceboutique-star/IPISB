@@ -39,7 +39,7 @@ const CONFORMITY: Record<string, string> = {
   certificat: "Certificat / norme de conformité",
   qhse: "Contrôle QHSE effectué",
 };
-const PAY_MODE: Record<string, string> = { ov_permanent: "OV permanent", ov_ponctuel: "OV ponctuel", cheque: "Chèque", caisse_sociale: "Caisse comptable" };
+const PAY_MODE: Record<string, string> = { ov_permanent: "OV permanent", ov_ponctuel: "OV ponctuel", cheque: "Chèque", caisse_sociale: "Caisse comptable", caisse_secondaire: "Caisse sociale" };
 
 type Supplier = { id: string; company_name: string };
 type Category = { id: string; name: string };
@@ -1247,7 +1247,7 @@ const mapRows = (data: any): IRow[] => (data ?? []).map((d: any) => ({
 // Ventilation par registre : « Caisse comptable » sort de la caisse physique,
 // tout autre mode (chèque, OV) transite par la banque — même logique que
 // resolve_channel() côté journal de caisse.
-const CASH_MODES = new Set(["caisse_sociale"]);
+const CASH_MODES = new Set(["caisse_sociale", "caisse_secondaire"]);
 
 function ScheduleTotals({ total, rows, label = "Commande" }: { total: number; rows: IRow[]; label?: string }) {
   const planned = rows.reduce((s, r) => s + (parseFloat(r.amount) || 0), 0);
@@ -1262,7 +1262,7 @@ function ScheduleTotals({ total, rows, label = "Commande" }: { total: number; ro
       <span style={{ color: PAL.muted }}>Planifié&nbsp;: <b style={{ color: PAL.ink }}>{fmtMAD(planned)}</b></span>
       {planned > 0.005 && (
         <>
-          <span style={{ color: PAL.muted }} title="Somme des échéances réglées en Caisse comptable.">Dont Caisse&nbsp;: <b style={{ color: PAL.ink }}>{fmtMAD(caisseTotal)}</b></span>
+          <span style={{ color: PAL.muted }} title="Somme des échéances réglées en caisse (comptable + sociale).">Dont Caisse&nbsp;: <b style={{ color: PAL.ink }}>{fmtMAD(caisseTotal)}</b></span>
           <span style={{ color: PAL.muted }} title="Somme des échéances réglées par chèque ou virement (OV).">Dont Banque&nbsp;: <b style={{ color: PAL.ink }}>{fmtMAD(bankTotal)}</b></span>
         </>
       )}
@@ -1315,9 +1315,9 @@ function PaymentSchedule({ prId, total, canEdit, totalLabel = "Commande", locked
       toast.error(`Le total planifié (${fmtMAD(planned)}) ${verbe} ${totalLabel === "Commande" ? "la commande" : totalLabel.toLowerCase()} (${fmtMAD(total)}) — écart de ${fmtMAD(Math.abs(ecart))}. L'échéancier doit couvrir l'intégralité du montant, ni plus ni moins.`);
       return;
     }
-    const overCash = items.find(r => r.payment_mode === "caisse_sociale" && r.amount > 4500);
+    const overCash = items.find(r => CASH_MODES.has(r.payment_mode) && r.amount > 4500);
     if (overCash) {
-      toast.error(`« ${overCash.label || "Échéance"} » (${fmtMAD(overCash.amount)}) dépasse le plafond de 4 500 MAD pour un règlement en Caisse comptable.`);
+      toast.error(`« ${overCash.label || "Échéance"} » (${fmtMAD(overCash.amount)}) dépasse le plafond de 4 500 MAD pour un règlement en caisse (comptable ou sociale).`);
       return;
     }
     setBusy(true);

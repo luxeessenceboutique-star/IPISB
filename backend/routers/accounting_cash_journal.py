@@ -163,7 +163,7 @@ def _queue_cash_op(
     op_id = op.data[0]["id"] if op.data else None
     try:
         notify_users(
-            db, _admin_ids(db),
+            db, [a for a in _admin_ids(db) if a != user.id],
             title="Opération de caisse à valider 🧾",
             message=notify_message,
             type="info",
