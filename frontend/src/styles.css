@@ -982,3 +982,23 @@ html[data-theme="dark"] .sb-lang { background: oklch(100% 0 0 / .05); }
 .col-meth-bar { height: 8px; border-radius: 999px; background: var(--pal-line-soft); overflow: hidden; }
 .col-meth-bar i { display: block; height: 100%; border-radius: 999px; background: var(--pal-mid); }
 .col-meth b { color: var(--pal-ink); }
+.col-table tbody tr.col-zero td { opacity: .55; }
+
+/* ── Paiements scolarité : vue encaissement (hors admin / QHSE) ───────── */
+.tc-search { width: 100%; box-sizing: border-box; padding: 12px 14px 12px 38px; border-radius: 12px; border: 1px solid var(--pal-line); background: var(--pal-paper); color: var(--pal-ink); font: inherit; font-size: 15px; }
+.tc-filter { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--pal-line); background: var(--pal-paper); color: var(--pal-ink); font: inherit; font-size: 13px; min-width: 200px; }
+.tc-field { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--pal-line); background: var(--pal-paper); color: var(--pal-ink); font: inherit; font-size: 14px; }
+.tc-hit { width: 100%; text-align: start; cursor: pointer; font: inherit; }
+.tc-hit:hover { border-color: var(--pal-mid); }
+.tc-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 14px; }
+.tc-facts span { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--pal-cream); border: 1px solid var(--pal-line-soft); }
+.tc-facts small { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--pal-muted); }
+.tc-facts b { font-size: 15px; color: var(--pal-ink); }
+.tc-facts .is-late { background: light-dark(oklch(96% 0.03 25), oklch(26% 0.04 25)); border-color: light-dark(oklch(88% 0.06 25), oklch(36% 0.06 25)); }
+.tc-facts .is-late b { color: light-dark(oklch(50% 0.16 25), oklch(80% 0.12 25)); }
+.tc-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; max-height: 220px; overflow: auto; }
+.tc-month { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--pal-line-soft); background: var(--pal-paper); cursor: pointer; font: inherit; text-align: start; transition: border-color .15s, box-shadow .15s; }
+.tc-month b { font-size: 12.5px; color: var(--pal-ink); text-transform: capitalize; }
+.tc-month:hover:not(:disabled) { border-color: var(--pal-mid); }
+.tc-month.on { border-color: var(--pal-primary); box-shadow: 0 0 0 2px var(--pal-primary); }
+.tc-month:disabled { cursor: default; }

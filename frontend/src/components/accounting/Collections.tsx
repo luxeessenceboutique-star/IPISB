@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Download, Users, Wallet, Receipt, GraduationCap, Loader2, ChevronRight, Clock, ArrowLeft } from "lucide-react";
+import { Download, Users, Wallet, Receipt, GraduationCap, Loader2, ChevronRight, Clock, ArrowLeft, Info } from "lucide-react";
 import { api } from "@/lib/api";
 import { EmptyHint } from "@/components/dashboard/ui";
 
@@ -18,6 +18,7 @@ type Summary = {
   periods: Record<"today" | "week" | "month" | "year", { from: string; to: string }>;
   totals: Record<"today" | "week" | "month" | "year" | "range", Stat>;
   collectors: Collector[]; daily: { date: string; amount: number; payments: number }[]; by_method: Record<string, number>;
+  imported: Stat | null;
 };
 type Line = { id: string; date: string; source: string; label: string; student: string; class: string; amount: number; method: string; reference: string; collector_id: string; collector: string };
 type Preset = "today" | "week" | "month" | "year" | "custom";
@@ -132,18 +133,26 @@ export function AccountingCollections() {
             );
           })()}
 
+          {data.imported && data.imported.payments > 0 && !who && (
+            <div className="es-banner">
+              <Info size={17} />
+              <div><b>Historique importé du fichier de suivi : {mad(data.imported.amount)}</b> · {data.imported.payments} paiement(s) · {data.imported.students} élève(s) sur la période.
+                Ces paiements sont réels mais ont été saisis par import (pas encaissés par une personne identifiée) : ils ne sont <b>pas</b> comptés dans les encaissements par responsable ci-dessous.</div>
+            </div>
+          )}
+
           {/* Tableau des responsables (admin) */}
           {!mine && !who && (
             <div className="dash-card es-card">
               <div className="es-card-head"><span className="es-card-title" style={{ margin: 0 }}><Users size={16} style={{ verticalAlign: -2 }} /> Par responsable</span>
-                <span className="es-card-sub" style={{ margin: 0 }}>Cliquez sur un responsable pour voir son détail.</span></div>
+                <span className="es-card-sub" style={{ margin: 0 }}>Tout le personnel ({data.collectors.length}) — cliquez sur une personne pour voir son détail.</span></div>
               {!data.collectors.length ? <EmptyHint icon={<Users size={24} />} text="Aucun encaissement enregistré." /> : (
                 <div className="col-table-wrap">
                   <table className="col-table">
                     <thead><tr><th>Responsable</th><th>Aujourd'hui</th><th>Semaine</th><th>Mois</th><th>Année</th><th>Période</th><th>Élèves</th><th>Paiements</th><th>En attente</th><th /></tr></thead>
                     <tbody>
                       {data.collectors.map(c => (
-                        <tr key={c.user_id ?? "none"} onClick={() => c.user_id && setWho(c.user_id)}>
+                        <tr key={c.user_id ?? "none"} className={c.year.amount || c.range.amount || c.pending.count ? "" : "col-zero"} onClick={() => c.user_id && setWho(c.user_id)}>
                           <td><b>{c.name}</b><small>{c.roles.map(r => ROLE[r] ?? r).join(", ") || "—"}</small></td>
                           <td>{mad(c.today.amount)}</td><td>{mad(c.week.amount)}</td><td>{mad(c.month.amount)}</td><td>{mad(c.year.amount)}</td>
                           <td className="col-strong">{mad(c.range.amount)}</td><td>{c.range.students}</td><td>{c.range.payments}</td>

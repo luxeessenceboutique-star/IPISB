@@ -25,6 +25,7 @@ import { AccountingLocaux } from "@/components/accounting/Locaux";
 import { AccountingTuitionTracking } from "@/components/accounting/TuitionTracking";
 import { useUrlTab } from "@/lib/useUrlTab";
 import { AccountingCollections } from "@/components/accounting/Collections";
+import { TuitionCollect } from "@/components/accounting/TuitionCollect";
 
 export const Route = createFileRoute("/dashboard/accounting")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -84,7 +85,7 @@ const TABS: { key: Tab; label: string; icon: typeof LayoutGrid }[] = [
 // l'administration et de la comptabilité — le caissier tient la caisse espèces.
 const TABS_BY_ROLE: Record<"admin" | "comptabilite" | "validateur" | "accountant" | "cashier", Tab[]> = {
   // Validateur : uniquement ce qu'il a à trancher (lecture + décisions).
-  validateur: ["validations", "purchase_requests", "purchases", "cash_notes", "mission_notes"],
+  validateur: ["validations", "tuition", "collections", "purchase_requests", "purchases", "cash_notes", "mission_notes"],
   admin: ["validations", "overview", "tuition", "collections", "revenues", "invoices", "purchase_requests", "purchases", "payments", "inventory", "locaux", "budgets", "suppliers", "categories", "cash_journal", "bank_journal", "cheques", "cash_notes", "mission_notes", "journal"],
   comptabilite: ["validations", "overview", "tuition", "collections", "revenues", "invoices", "purchase_requests", "purchases", "payments", "inventory", "locaux", "budgets", "suppliers", "categories", "cash_journal", "bank_journal", "cheques", "cash_notes", "mission_notes", "journal"],
   accountant: ["overview", "tuition", "collections", "purchase_requests", "cash_journal", "bank_journal", "cheques", "cash_notes", "mission_notes", "journal"],
@@ -106,6 +107,9 @@ function AccountingPage() {
       : roles.includes("accountant") ? "accountant"
       : "cashier";
   const readOnly = role === "accountant";
+  // Paiements scolarité : vue complète pour l'admin et le QHSE ; les autres
+  // n'ont que l'encaissement (fiche « à payer » + élèves à relancer).
+  const canViewTuitionFull = !previewAccountant && (roles.includes("admin") || roles.includes("validateur"));
   const visibleKeys = TABS_BY_ROLE[role];
   const visibleTabs = TABS.filter(t => visibleKeys.includes(t.key));
   const [tab, setTab] = useState<Tab>((searchTab as Tab) ?? visibleTabs[0]?.key ?? "tuition");
@@ -160,7 +164,9 @@ function AccountingPage() {
         {tab === "validations"       && <AccountingValidations onNavigate={t => setTab(t as Tab)} />}
         {tab === "mine"              && <MySubmissions />}
         {tab === "overview"          && <AccountingOverview />}
-        {tab === "tuition"           && <AccountingTuitionTracking readOnly={readOnly} />}
+        {tab === "tuition"           && (canViewTuitionFull
+          ? <AccountingTuitionTracking readOnly={readOnly} />
+          : <TuitionCollect canEnter={!readOnly} />)}
         {tab === "collections"       && <AccountingCollections />}
         {tab === "revenues"          && <AccountingRevenues key={scope ?? "all"} initialScope={scope} />}
         {tab === "invoices"          && <AccountingInvoices />}

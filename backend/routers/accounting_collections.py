@@ -36,6 +36,20 @@ METHOD_LABELS = {
 }
 
 
+# Données qui ne sont PAS un encaissement réel par une personne :
+#  - historique importé depuis le fichier de suivi Excel (note « Import … ») :
+#    paiements réels, mais saisis par la personne qui a lancé l'import (pas
+#    celle qui a encaissé) et datés au 1er du mois → montrés à part, non
+#    attribués ;
+#  - données de démonstration (titre « [DEMO] … ») → exclues.
+IMPORT_NOTE_PREFIX = "import "
+DEMO_PREFIX = "[demo]"
+
+
+def _is_import(r: dict) -> bool:
+    return (r.get("note") or "").strip().lower().startswith(IMPORT_NOTE_PREFIX)
+
+
 def _sees_all(user: CurrentUser) -> bool:
     return user.can_view_accounting_all() or user.is_accountant()
 
@@ -68,11 +82,13 @@ def _fetch(db: Client, start: date, end: date, only_user: Optional[str]) -> list
     """Toutes les lignes d'encaissement de [start, end], normalisées."""
     lines: list[dict] = []
     q = db.from_("tuition_payments").select(
-        "id, student_id, class_id, period_month, amount, method, paid_on, created_at, created_by, reference, receipt_reference"
+        "id, student_id, class_id, period_month, amount, method, paid_on, created_at, created_by, reference, receipt_reference, note"
     ).gte("paid_on", start.isoformat()).lte("paid_on", end.isoformat())
     if only_user:
         q = q.eq("created_by", only_user)
     for r in q.execute().data or []:
+        if _is_import(r):
+            continue
         lines.append({
             "source": "Scolarité", "id": r["id"], "date": _d(r.get("paid_on")) or _d(r.get("created_at")),
             "collector_id": r.get("created_by"), "student_id": r.get("student_id"), "class_id": r.get("class_id"),
@@ -89,6 +105,8 @@ def _fetch(db: Client, start: date, end: date, only_user: Optional[str]) -> list
         for r in q.execute().data or []:
             if (r.get("status") or "") in ("cancelled", "annule", "annulee"):
                 continue
+            if (r.get("title") or "").strip().lower().startswith(DEMO_PREFIX):
+                continue
             lines.append({
                 "source": "Autre recette", "id": r["id"], "date": _d(r.get("revenue_date")) or _d(r.get("created_at")),
                 "collector_id": r.get("created_by"), "student_id": r.get("student_id"), "class_id": r.get("class_id"),
@@ -99,6 +117,16 @@ def _fetch(db: Client, start: date, end: date, only_user: Optional[str]) -> list
     except Exception:
         pass
     return [l for l in lines if l["date"]]
+
+
+def _imported(db: Client, start: date, end: date) -> dict:
+    """Historique importé (non attribué à un responsable) sur la période."""
+    try:
+        rows = db.from_("tuition_payments").select("amount, student_id, note, paid_on")             .gte("paid_on", start.isoformat()).lte("paid_on", end.isoformat()).ilike("note", "import %").execute().data or []
+    except Exception:
+        rows = []
+    return {"amount": round(sum(float(r.get("amount") or 0) for r in rows), 2), "payments": len(rows),
+            "students": len({r["student_id"] for r in rows if r.get("student_id")})}
 
 
 def _pending(db: Client, only_user: Optional[str]) -> dict[str, dict]:
@@ -175,6 +203,12 @@ def summary(
         by_col.setdefault(uid, [])
     if only:
         by_col.setdefault(only, [])
+    else:
+        # Vue « tous » : chaque membre du personnel apparaît, même à 0 MAD,
+        # pour voir d'un coup d'œil qui a encaissé et qui n'a rien encaissé.
+        for r in db.from_("user_roles").select("user_id, role").neq("role", "student").execute().data or []:
+            if r.get("user_id"):
+                by_col.setdefault(r["user_id"], [])
     names = _names(db, set(by_col))
     roles_rows = db.from_("user_roles").select("user_id, role").in_("user_id", [u for u in by_col if u]).execute().data or [] if by_col else []
     roles: dict[str, list] = defaultdict(list)
@@ -217,6 +251,8 @@ def summary(
         "collectors": collectors,
         "daily": list(daily.values()),
         "by_method": {k: round(v, 2) for k, v in sorted(by_method.items(), key=lambda kv: -kv[1])},
+        # Historique importé du fichier de suivi : réel mais sans responsable connu.
+        "imported": _imported(db, f, t) if not only else None,
     }
 
 

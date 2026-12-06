@@ -35,6 +35,20 @@ def _require_read(user: CurrentUser) -> None:
         raise HTTPException(403, "Accès comptabilité requis")
 
 
+def _can_view_full(user: CurrentUser) -> bool:
+    """Vue complète du suivi (toutes les promos, la matrice, tous les élèves,
+    l'export) : administration + QHSE uniquement. Les autres (comptabilité,
+    caissier…) ENCAISSENT seulement : fiche « à payer » d'un élève et liste
+    des retards."""
+    return user.is_admin() or user.is_validateur()
+
+
+def _require_full(user: CurrentUser) -> None:
+    _require_read(user)
+    if not _can_view_full(user):
+        raise HTTPException(403, "Vue complète des paiements réservée à l'administration et au QHSE.")
+
+
 def _admin_ids(db: Client) -> list[str]:
     # Admins + validateurs Comptabilité : tous ceux qui peuvent trancher.
     rows = db.from_("user_roles").select("user_id").in_("role", ["admin", "validateur"]).execute().data or []
@@ -206,7 +220,7 @@ def list_classes(
     db: Annotated[Client, Depends(get_db)],
 ):
     """Synthèse paiement par promo (pour le sélecteur de l'onglet)."""
-    _require_read(user)
+    _require_full(user)
     today = datetime.now(timezone.utc).date()
 
     classes = db.from_("classes").select(
@@ -261,7 +275,7 @@ def class_matrix(
     db: Annotated[Client, Depends(get_db)],
 ):
     """Matrice mois × élève d'une promo (comme la feuille Excel) + alertes."""
-    _require_read(user)
+    _require_full(user)
     today = datetime.now(timezone.utc).date()
     today_fom = _fom(today)
 
@@ -696,12 +710,14 @@ def payment_invoice_pdf(
     _require_read(user)
     rows = (
         db.from_("tuition_payments")
-        .select("id, class_id, student_id, period_month, amount, method, paid_on, reference, created_at")
+        .select("id, class_id, student_id, period_month, amount, method, paid_on, reference, created_at, created_by")
         .eq("id", payment_id).execute().data
     )
     if not rows:
         raise HTTPException(404, "Versement introuvable")
     p = rows[0]
+    if not _can_view_full(user) and p.get("created_by") != user.id:
+        raise HTTPException(404, "Versement introuvable")
 
     student_name = None
     if p.get("student_id"):
@@ -987,8 +1003,11 @@ def delete_payment_attachment(
 def list_alerts(
     user: Annotated[CurrentUser, Depends(get_current_user)],
     db: Annotated[Client, Depends(get_db)],
+    include_current: bool = False,
 ):
-    """Élèves en retard de paiement, tous promos confondus (bandeau d'alertes)."""
+    """Élèves en retard de paiement, tous promos confondus (bandeau d'alertes).
+    `include_current` : ajoute ceux dont seule la mensualité du mois en cours
+    reste à régler (« rappel ») — utile à la personne qui encaisse."""
     _require_read(user)
     today = datetime.now(timezone.utc).date()
 
@@ -1015,13 +1034,15 @@ def list_alerts(
         start, count = _class_schedule(c, today)
         paid_only = paye_by.get((m["class_id"], m["student_id"]), 0.0)
         comp = _compute(m, paid_only, start, count, today)
-        if comp["alert"] == "retard":
+        if comp["alert"] == "retard" or (include_current and comp["alert"] == "rappel"):
             late_rows.append({
                 "class_id": m["class_id"],
                 "class_name": c["name"],
                 "student_id": m["student_id"],
                 "reste": comp["reste"],
                 "late_amount": comp["late_amount"],
+                "monthly_fee": comp["monthly_fee"],
+                "alert": comp["alert"],
             })
             montant_total += comp["late_amount"]
 
@@ -1158,7 +1179,7 @@ def list_all_students(
     paiement calculé (à jour / rappel / retard / abandon), le total payé et le
     nombre de mois réglés en retard. Sert aux filtres globaux de la page d'accueil
     du suivi de scolarité."""
-    _require_read(user)
+    _require_full(user)
     return {"items": _compute_all_students(db)}
 
 
@@ -1205,7 +1226,7 @@ def export_students_xlsx(
     """Export Excel « Paiements Étudiants » — situation de chaque élève (classe,
     N° d'inscription, statut, total payé, reste, retard) + grille mensuelle
     colorée (payé / en retard / impayé / à venir) avec légende."""
-    _require_read(user)
+    _require_full(user)
     students = _compute_all_students(db)
 
     # Colonnes de mois : union chronologique des échéanciers de tous les élèves.
@@ -1271,6 +1292,55 @@ def export_students_xlsx(
         rows=rows,
         legend=legend,
     )
+
+
+@router.get("/due")
+def student_due(
+    class_id: str,
+    student_id: str,
+    user: Annotated[CurrentUser, Depends(get_current_user)],
+    db: Annotated[Client, Depends(get_db)],
+):
+    """Fiche « à payer » d'un élève, pour encaisser : mensualité, payé, reste,
+    retard, et l'état de chaque mois de son échéancier (le prochain mois à
+    régler est proposé par défaut)."""
+    _require_read(user)
+    today = datetime.now(timezone.utc).date()
+    cls = db.from_("classes").select(
+        "id, name, payment_start_month, installments_count, start_date, duration_months"
+    ).eq("id", class_id).execute().data
+    m = db.from_("class_students").select(
+        "class_id, student_id, advance, monthly_fee, annual_budget, enrollment_date, enrollment_status, enrollment_number"
+    ).eq("class_id", class_id).eq("student_id", student_id).execute().data
+    if not cls or not m:
+        raise HTTPException(404, "Élève introuvable dans cette promo.")
+    c, m = cls[0], m[0]
+    start, count = _class_schedule(c, today)
+    pays = db.from_("tuition_payments").select("period_month, amount").eq("class_id", class_id) \
+        .eq("student_id", student_id).execute().data or []
+    by_month: dict[str, float] = {}
+    for p in pays:
+        k = str(p.get("period_month") or "")[:7]
+        by_month[k] = by_month.get(k, 0.0) + _num(p.get("amount"))
+    comp = _compute(m, sum(by_month.values()), start, count, today)
+    monthly = comp["monthly_fee"]
+    months, next_key = [], None
+    for i in range(count):
+        mk = _add_months(start, i)
+        key = mk.isoformat()[:7]
+        paid = round(by_month.get(key, 0.0), 2)
+        due = mk <= _fom(today)
+        state = "paid" if monthly and paid >= monthly - _EPS else ("partial" if paid > _EPS else ("late" if mk < _fom(today) else "due" if due else "future"))
+        if next_key is None and state != "paid":
+            next_key = key
+        months.append({"key": key, "label": _month_label(mk), "paid": paid, "remaining": round(max(0.0, monthly - paid), 2), "state": state})
+    prof = _student_names(db, [student_id]).get(student_id, {})
+    return {
+        "class_id": class_id, "class_name": c.get("name"), "student_id": student_id,
+        "full_name": prof.get("full_name") or prof.get("email") or "—",
+        "enrollment_number": m.get("enrollment_number"), "enrollment_status": m.get("enrollment_status") or "actif",
+        **comp, "months": months, "next_month": next_key,
+    }
 
 
 @router.get("/search")
