@@ -953,3 +953,32 @@ html[data-theme="dark"] .sb-lang { background: oklch(100% 0 0 / .05); }
 .es-x:hover { background: var(--pal-pale); color: var(--pal-ink); }
 .es-spin { animation: orb-spin .8s linear infinite; }
 .es-flash { box-shadow: 0 0 0 3px var(--pal-mid); }
+
+/* ── Comptabilité → Encaissements par responsable ───────────────────────── */
+.col-date { padding: 7px 9px; border-radius: 9px; border: 1px solid var(--pal-line); background: var(--pal-paper); color: var(--pal-ink); font: inherit; font-size: 13px; }
+.col-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
+.col-kpi { padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
+.col-kpi.is-main { background: linear-gradient(135deg, var(--pal-primary), var(--pal-mid)); border-color: transparent; }
+.col-kpi.is-main .es-kicker, .col-kpi.is-main .es-card-sub, .col-kpi.is-main .col-kpi-v { color: oklch(99% 0 0); }
+.col-kpi-v { font-family: var(--font-display); font-weight: 800; font-size: 22px; letter-spacing: -.02em; color: var(--pal-ink); }
+.col-table-wrap { overflow: auto; border: 1px solid var(--pal-line-soft); border-radius: 12px; }
+.col-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.col-table th { position: sticky; top: 0; z-index: 1; background: var(--pal-pale); color: var(--pal-primary-deep); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; text-align: start; padding: 10px 12px; white-space: nowrap; }
+.col-table td { padding: 10px 12px; border-top: 1px solid var(--pal-line-soft); color: var(--pal-text); white-space: nowrap; }
+.col-table td b { color: var(--pal-ink); }
+.col-table td small { display: block; font-size: 11px; color: var(--pal-muted); }
+.col-table tbody tr { cursor: pointer; transition: background .15s; }
+.col-table-detail tbody tr { cursor: default; }
+.col-table tbody tr:hover { background: var(--pal-cream); }
+.col-table tfoot td { position: sticky; bottom: 0; background: var(--pal-pale); font-weight: 800; color: var(--pal-ink); }
+.col-strong { font-weight: 800; color: var(--pal-ink) !important; }
+.col-mono { font-family: "JetBrains Mono", monospace; font-size: 12px; }
+.col-bars { display: flex; align-items: flex-end; gap: 2px; height: 150px; margin-top: 12px; padding-bottom: 2px; border-bottom: 1px solid var(--pal-line); }
+.col-bar { flex: 1; height: 100%; display: flex; align-items: flex-end; min-width: 2px; }
+.col-bar i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, var(--pal-mid), var(--pal-primary)); transition: height .6s cubic-bezier(.22,1,.36,1); }
+.col-bar:hover i { background: var(--pal-accent); }
+.col-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--pal-muted); margin-top: 6px; }
+.col-meth { display: grid; grid-template-columns: 110px 1fr auto; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; color: var(--pal-text); }
+.col-meth-bar { height: 8px; border-radius: 999px; background: var(--pal-line-soft); overflow: hidden; }
+.col-meth-bar i { display: block; height: 100%; border-radius: 999px; background: var(--pal-mid); }
+.col-meth b { color: var(--pal-ink); }

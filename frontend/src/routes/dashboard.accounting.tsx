@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutGrid, Truck, Building2, Tags, TrendingUp, FileText, PiggyBank, ClipboardList, History, CreditCard, Package, Wallet, ShieldCheck, Inbox, NotebookPen, Plane, Landmark, ScrollText, DoorClosed, Eye } from "lucide-react";
+import { LayoutGrid, Truck, Building2, Tags, TrendingUp, FileText, PiggyBank, ClipboardList, History, CreditCard, Package, Wallet, ShieldCheck, Inbox, NotebookPen, Plane, Landmark, ScrollText, DoorClosed, Eye, HandCoins } from "lucide-react";
 import { PageHead, SegTabs } from "@/components/dashboard/ui";
 import { useAuth } from "@/lib/auth";
 import { AccountingValidations, MySubmissions } from "@/components/accounting/Approvals";
@@ -24,6 +24,7 @@ import { AccountingInventory } from "@/components/accounting/Inventory";
 import { AccountingLocaux } from "@/components/accounting/Locaux";
 import { AccountingTuitionTracking } from "@/components/accounting/TuitionTracking";
 import { useUrlTab } from "@/lib/useUrlTab";
+import { AccountingCollections } from "@/components/accounting/Collections";
 
 export const Route = createFileRoute("/dashboard/accounting")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -46,12 +47,13 @@ export const Route = createFileRoute("/dashboard/accounting")({
 
 const sans = '"Plus Jakarta Sans", system-ui, sans-serif';
 
-type Tab = "overview" | "tuition" | "revenues" | "invoices" | "purchase_requests" | "purchases" | "payments" | "inventory" | "locaux" | "budgets" | "suppliers" | "categories" | "cash_journal" | "bank_journal" | "cheques" | "cash_notes" | "mission_notes" | "journal" | "validations" | "mine";
+type Tab = "overview" | "tuition" | "collections" | "revenues" | "invoices" | "purchase_requests" | "purchases" | "payments" | "inventory" | "locaux" | "budgets" | "suppliers" | "categories" | "cash_journal" | "bank_journal" | "cheques" | "cash_notes" | "mission_notes" | "journal" | "validations" | "mine";
 
 const TABS: { key: Tab; label: string; icon: typeof LayoutGrid }[] = [
   { key: "validations",       label: "Validations",      icon: ShieldCheck   },
   { key: "overview",          label: "Vue d'ensemble",   icon: LayoutGrid    },
   { key: "tuition",           label: "Paiements scolarité", icon: Wallet     },
+  { key: "collections",       label: "Encaissements",    icon: HandCoins     },
   { key: "mine",              label: "Mes saisies",      icon: Inbox         },
   { key: "revenues",          label: "Recettes",         icon: TrendingUp    },
   { key: "invoices",          label: "Factures",         icon: FileText      },
@@ -83,10 +85,10 @@ const TABS: { key: Tab; label: string; icon: typeof LayoutGrid }[] = [
 const TABS_BY_ROLE: Record<"admin" | "comptabilite" | "validateur" | "accountant" | "cashier", Tab[]> = {
   // Validateur : uniquement ce qu'il a à trancher (lecture + décisions).
   validateur: ["validations", "purchase_requests", "purchases", "cash_notes", "mission_notes"],
-  admin: ["validations", "overview", "tuition", "revenues", "invoices", "purchase_requests", "purchases", "payments", "inventory", "locaux", "budgets", "suppliers", "categories", "cash_journal", "bank_journal", "cheques", "cash_notes", "mission_notes", "journal"],
-  comptabilite: ["validations", "overview", "tuition", "revenues", "invoices", "purchase_requests", "purchases", "payments", "inventory", "locaux", "budgets", "suppliers", "categories", "cash_journal", "bank_journal", "cheques", "cash_notes", "mission_notes", "journal"],
-  accountant: ["overview", "tuition", "purchase_requests", "cash_journal", "bank_journal", "cheques", "cash_notes", "mission_notes", "journal"],
-  cashier: ["tuition", "purchase_requests", "cash_journal", "cash_notes", "mission_notes", "mine"],
+  admin: ["validations", "overview", "tuition", "collections", "revenues", "invoices", "purchase_requests", "purchases", "payments", "inventory", "locaux", "budgets", "suppliers", "categories", "cash_journal", "bank_journal", "cheques", "cash_notes", "mission_notes", "journal"],
+  comptabilite: ["validations", "overview", "tuition", "collections", "revenues", "invoices", "purchase_requests", "purchases", "payments", "inventory", "locaux", "budgets", "suppliers", "categories", "cash_journal", "bank_journal", "cheques", "cash_notes", "mission_notes", "journal"],
+  accountant: ["overview", "tuition", "collections", "purchase_requests", "cash_journal", "bank_journal", "cheques", "cash_notes", "mission_notes", "journal"],
+  cashier: ["tuition", "collections", "purchase_requests", "cash_journal", "cash_notes", "mission_notes", "mine"],
 };
 
 function AccountingPage() {
@@ -159,6 +161,7 @@ function AccountingPage() {
         {tab === "mine"              && <MySubmissions />}
         {tab === "overview"          && <AccountingOverview />}
         {tab === "tuition"           && <AccountingTuitionTracking readOnly={readOnly} />}
+        {tab === "collections"       && <AccountingCollections />}
         {tab === "revenues"          && <AccountingRevenues key={scope ?? "all"} initialScope={scope} />}
         {tab === "invoices"          && <AccountingInvoices />}
         {tab === "purchase_requests" && <AccountingPurchaseRequests />}
