@@ -127,6 +127,19 @@ def _class_schedule(cls: dict, today: date) -> tuple[date, int]:
     return start, max(1, count)
 
 
+def _student_schedule(start: date, count: int, m: dict) -> tuple[date, int]:
+    """Échéancier PROPRE à l'élève : un élève inscrit en cours d'année (après le
+    début de la promo) ne doit que les mois à partir de son mois d'inscription,
+    jusqu'à la fin de l'échéancier de la promo. Sinon : celui de la promo."""
+    enr = _parse_month(m.get("enrollment_date"))
+    if enr is None or enr <= start:
+        return start, count
+    shift = (enr.year - start.year) * 12 + (enr.month - start.month)
+    if shift >= count:                      # inscrit après la fin : au moins 1 échéance
+        return enr, 1
+    return enr, count - shift
+
+
 def _budget(monthly: float, count: int) -> float:
     """Budget de scolarité (dérivé) = Mensualité × nombre de mois.
 
@@ -169,6 +182,7 @@ def _compute(plan: dict, paid_only: float, start: date, count: int, today: date)
     reporte automatiquement sur les suivants ; dès que le cumul payé passe sous le
     cumul dû, l'alerte s'allume avec le montant manquant.
     """
+    start, count = _student_schedule(start, count, plan)   # inscrit en cours d'année
     status = plan.get("enrollment_status") or "actif"
     advance = _num(plan.get("advance"))          # frais d'inscription — poste séparé
     monthly = _num(plan.get("monthly_fee"))
@@ -366,7 +380,9 @@ def class_matrix(
         status = m.get("enrollment_status") or "actif"
         advance = _num(m.get("advance"))
         monthly = _num(m.get("monthly_fee"))
-        budget = _budget(monthly, count)
+        s_start, s_count = _student_schedule(start, count, m)
+        s_keys = [_month_key(_add_months(s_start, i)) for i in range(s_count)]
+        budget = _budget(monthly, s_count)
         due_day = int(m.get("due_day") or 1)
         grace_days = int(m["grace_days"]) if m.get("grace_days") is not None else 9
         bm = by_student_month.get(sid, {})
@@ -382,9 +398,9 @@ def class_matrix(
             # Attendu = mensualité × nb de mensualités CALENDAIRES écoulées (échéancier
             # aligné sur les colonnes de mois, PAS le cycle 30 j depuis l'inscription).
             # Ainsi payer sa mensualité du mois donne un solde à 0 (plus de faux +X/−X).
-            elapsed = sum(1 for sk in schedule_keys if sk <= mk and sk <= today_key)
+            elapsed = sum(1 for sk in s_keys if sk <= mk and sk <= today_key)
             cum_expected = round(monthly * elapsed, 2)
-            due = (mk in schedule_keys) and (mk <= today_key) and status != "abandon"
+            due = (mk in s_keys) and (mk <= today_key) and status != "abandon"
             diff = round(cum_paid - cum_expected, 2)
             # Tolérance d'arrondi : on n'affiche ni « −0 » ni « +0 » pour les résidus < ½ MAD.
             missing = round(max(0.0, -diff), 2) if due and -diff > _EPS else 0.0
@@ -1105,7 +1121,8 @@ def _compute_all_students(db: Client) -> list[dict]:
         monthly = _num(m.get("monthly_fee"))
         due_day = int(m.get("due_day") or 1)
         grace_days = int(m["grace_days"]) if m.get("grace_days") is not None else 9
-        schedule_keys = [_month_key(_add_months(start, i)) for i in range(count)]
+        s_start, s_count = _student_schedule(start, count, m)
+        schedule_keys = [_month_key(_add_months(s_start, i)) for i in range(s_count)]
         schedule_set = set(schedule_keys)
         pm_map = pay_month.get(key, {})
         # Échéancier de l'élève ∪ mois effectivement payés, triés chronologiquement.
@@ -1323,14 +1340,24 @@ def student_due(
         k = str(p.get("period_month") or "")[:7]
         by_month[k] = by_month.get(k, 0.0) + _num(p.get("amount"))
     comp = _compute(m, sum(by_month.values()), start, count, today)
+    start, count = _student_schedule(start, count, m)
     monthly = comp["monthly_fee"]
     months, next_key = [], None
+    # Répartition AUTOMATIQUE du total encaissé sur les mois, du plus ancien au plus
+    # récent : un versement de 2 ou 3 mois (ou un trop-perçu) couvre les mois
+    # suivants, et le reste d'un mois entamé s'affiche « reste X ».
+    pool = round(sum(by_month.values()), 2)
     for i in range(count):
         mk = _add_months(start, i)
         key = mk.isoformat()[:7]
-        paid = round(by_month.get(key, 0.0), 2)
+        if monthly > 0:
+            paid = round(min(monthly, pool), 2) if i < count - 1 else pool
+            pool = round(max(0.0, pool - paid), 2)
+        else:
+            paid = round(by_month.get(key, 0.0), 2)
         due = mk <= _fom(today)
-        state = "paid" if monthly and paid >= monthly - _EPS else ("partial" if paid > _EPS else ("late" if mk < _fom(today) else "due" if due else "future"))
+        # Mensualité 0 (cas social / exonéré) : rien n'est dû → « payé ».
+        state = "paid" if (monthly <= 0 or paid >= monthly - _EPS) else ("partial" if paid > _EPS else ("late" if mk < _fom(today) else "due" if due else "future"))
         if next_key is None and state != "paid":
             next_key = key
         months.append({"key": key, "label": _month_label(mk), "paid": paid, "remaining": round(max(0.0, monthly - paid), 2), "state": state})

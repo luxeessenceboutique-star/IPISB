@@ -25,3 +25,6 @@ eNV*REEL*.txt
 *.key
 *.pk
 backend/secrets/
+
+# Sauvegardes de données (contiennent des données personnelles)
+backups/
